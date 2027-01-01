@@ -9,6 +9,7 @@ function emberTray(tray) {
     for (var h = 0; h < where.length; h++) {
         where[h].currentConfigGroup = ["General"];
         where[h].writeConfig("scaleIconsToFit", true);
+        where[h].writeConfig("iconSpacing", 0);
         var l = where[h].readConfig("hiddenItems", []);
         if (typeof l === "string") l = l.length ? l.split(",") : [];
         if (l.indexOf("org.kde.plasma.battery") < 0) { l.push("org.kde.plasma.battery"); where[h].writeConfig("hiddenItems", l); }
@@ -43,6 +44,7 @@ var tasks = p.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 if (pinned.length) tasks.writeConfig("launchers", pinned);
 tasks.writeConfig("fill", false);
+tasks.writeConfig("iconSpacing", 0);
 p.addWidget("org.kde.plasma.panelspacer");
 var tray = p.addWidget("org.kde.plasma.systemtray");
 emberTray(tray);

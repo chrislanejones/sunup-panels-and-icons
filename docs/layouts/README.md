@@ -36,12 +36,15 @@ unpin it.
 
 ## Battery ring
 
-Click the ring for the time left. It turns red at 15% and under, and shows a bolt
-while charging.
+The ring is there when the laptop runs on its battery, so you know when to get the
+charger. Plugged in, it becomes a battery with a lightning bolt. At 100% without the
+charger, it is a plain full battery.
 
-| On battery | Charging |
-|---|---|
-| ![Battery, dark](../images/battery-dark.jpg) | ![Battery charging, light](../images/battery-light.jpg) |
+Click it for the percent and the time left. It turns red at 15% and under.
+
+| On battery | On the charger | Low battery |
+|---|---|---|
+| ![Battery, dark](../images/battery-dark.jpg) | ![Charging, dark](../images/battery-charging.jpg) | ![Low battery, light](../images/battery-light.jpg) |
 
 ## Monitor picker
 

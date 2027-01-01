@@ -18,6 +18,13 @@ HERE = Path(__file__).resolve().parent
 THEME = HERE.parent / "icons" / "Ember-Icons"
 LARGE = (32, 48, 64, 128, 256)
 SMALL = (16, 22, 24)
+CURRENT = ""   # the icon being drawn
+DARK = False   # build_dark.py turns this on
+
+# Tiles for dark mode. Icons that are not listed look the same in both.
+DARK_TILES = {"google-chrome": ("#3f434c", "#1f2127"), "chromium": ("#3a4352", "#1b2029"), "vlc": ("#4a3a2c", "#241a12"),
+              "spotify": ("#1f4a31", "#0d2316"), "steam": ("#24405f", "#0a1424"), "telegram": ("#1f4a66", "#0e2232"),
+              "discord": ("#33386e", "#171a38")}
 
 # Outlines from Simple Icons (CC0), 24 x 24 grid.
 FOX = "M22.778 8.048c-.505-1.215-1.53-2.528-2.333-2.943.654 1.283 1.033 2.57 1.177 3.53l.002.02c-1.314-3.278-3.544-4.6-5.366-7.477-.091-.147-.184-.292-.273-.446a3.545 3.545 0 01-.13-.24 2.118 2.118 0 01-.172-.46.03.03 0 00-.027-.03.038.038 0 00-.021 0l-.006.001a.037.037 0 00-.01.005L15.624 0c-2.585 1.515-3.657 4.168-3.932 5.856a6.197 6.197 0 00-2.305.587.297.297 0 00-.147.37c.057.162.24.24.396.17a5.622 5.622 0 012.008-.523l.067-.005a5.847 5.847 0 011.957.222l.095.03a5.816 5.816 0 01.616.228c.08.036.16.073.238.112l.107.055a5.835 5.835 0 01.368.211 5.953 5.953 0 012.034 2.104c-.62-.437-1.733-.868-2.803-.681 4.183 2.09 3.06 9.292-2.737 9.02a5.164 5.164 0 01-1.513-.292 4.42 4.42 0 01-.538-.232c-1.42-.735-2.593-2.121-2.74-3.806 0 0 .537-2 3.845-2 .357 0 1.38-.998 1.398-1.287-.005-.095-2.029-.9-2.817-1.677-.422-.416-.622-.616-.8-.767a3.47 3.47 0 00-.301-.227 5.388 5.388 0 01-.032-2.842c-1.195.544-2.124 1.403-2.8 2.163h-.006c-.46-.584-.428-2.51-.402-2.913-.006-.025-.343.176-.389.206-.406.29-.787.616-1.136.974-.397.403-.76.839-1.085 1.303a9.816 9.816 0 00-1.562 3.52c-.003.013-.11.487-.19 1.073-.013.09-.026.181-.037.272a7.8 7.8 0 00-.069.667l-.002.034-.023.387-.001.06C.386 18.795 5.593 24 12.016 24c5.752 0 10.527-4.176 11.463-9.661.02-.149.035-.298.052-.448.232-1.994-.025-4.09-.753-5.844z"
@@ -50,6 +57,7 @@ def place(body, cx, cy, scale, ox=12, oy=12):
 
 
 def large(tile, art, defs=""):
+    tile = DARK and DARK_TILES.get(CURRENT) or tile
     sq = squircle(128, 125.5, 119)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
 <defs>{grad("tile", *tile)}{grad("rim", "#fff", "#fff", "#000", "#000")}
@@ -65,6 +73,7 @@ def large(tile, art, defs=""):
 
 
 def small(size, tile, art, defs=""):
+    tile = DARK and DARK_TILES.get(CURRENT) or tile
     # 16 uses every pixel; 22 and 24 keep the usual 1 px margin.
     r = size / 2 - (0 if size == 16 else 1)
     sq = squircle(size / 2, size / 2, r)
@@ -217,17 +226,40 @@ ICONS = {"firefox": firefox, "google-chrome": chrome, "chromium": chromium, "vlc
          "spotify": spotify, "steam": steam, "telegram": telegram, "discord": discord}
 
 
-def main():
-    names = sys.argv[1:] or list(ICONS)
-    unknown = [n for n in names if n not in ICONS]
-    if unknown:
-        sys.exit(f"Unknown icon: {', '.join(unknown)}. Pick from: {', '.join(ICONS)}")
+def start(size):
+    """The start button: three panels."""
+    def panel(x, y, w, h, r):
+        return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="url(#p)"/>'
+    box, parts = {16: (16, ((1, 1, 6, 14, 1.8), (9, 1, 6, 5, 1.6), (9, 8, 6, 7, 1.8))),
+                  22: (22, ((2, 2, 8, 18, 2.2), (12, 2, 8, 7, 2), (12, 11, 8, 9, 2.2))),
+                  24: (24, ((2, 2, 9, 20, 2.4), (13, 2, 9, 8, 2.2), (13, 12, 9, 10, 2.4)))}.get(
+        size, (256, ((26, 26, 92, 204, 24), (134, 26, 96, 84, 24), (134, 126, 96, 104, 24))))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box} {box}"><defs><linearGradient id="p" gradientUnits="userSpaceOnUse" '
+            f'x1="{box * .15}" y1="{box * .1}" x2="{box * .85}" y2="{box * .9}"><stop offset="0" stop-color="#ffd27a"/>'
+            f'<stop offset=".5" stop-color="#f5982c"/><stop offset="1" stop-color="#e2562f"/></linearGradient></defs>'
+            + "".join(panel(*q) for q in parts) + "</svg>")
+
+
+PLACES = {"start-here-kde": start}
+
+
+def write(theme, names):
+    global CURRENT
     for name in names:
+        CURRENT = name
         for size in LARGE + SMALL:
-            out = THEME / f"{size}x{size}" / "apps" / f"{name}.png"
+            out = theme / f"{size}x{size}" / ("places" if name in PLACES else "apps") / f"{name}.png"
             subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", str(out)],
-                           input=ICONS[name](size).encode(), check=True)
+                           input=(PLACES | ICONS)[name](size).encode(), check=True)
         print("drew", name)
+
+
+def main():
+    names = sys.argv[1:] or list(PLACES | ICONS)
+    unknown = [n for n in names if n not in PLACES | ICONS]
+    if unknown:
+        sys.exit(f"Unknown icon: {', '.join(unknown)}. Pick from: {', '.join(PLACES | ICONS)}")
+    write(THEME, names)
 
 
 if __name__ == "__main__":

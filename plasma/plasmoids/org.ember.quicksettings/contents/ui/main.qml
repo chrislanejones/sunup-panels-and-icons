@@ -29,6 +29,21 @@ PlasmoidItem {
     switchWidth: Kirigami.Units.gridUnit * 12
     switchHeight: Kirigami.Units.gridUnit * 12
 
+    compactRepresentation: MouseArea {
+        id: spot
+        readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+        // Same step as the tray icons beside it.
+        Layout.minimumWidth: upright ? -1 : Math.round(height * 0.8)
+        Layout.maximumWidth: upright ? Infinity : Math.round(height * 0.8)
+        Layout.minimumHeight: upright ? Math.round(width * 0.8) : -1
+        Layout.maximumHeight: upright ? Math.round(width * 0.8) : Infinity
+        hoverEnabled: true
+        Accessible.role: Accessible.Button
+        Accessible.name: root.toolTipMainText
+        onClicked: root.expanded = !root.expanded
+        Kirigami.Icon { anchors.centerIn: parent; width: spot.upright ? spot.width : spot.height; height: width; source: Plasmoid.icon; active: spot.containsMouse }
+    }
+
     P5.DataSource {
         id: ds
         engine: "executable"
@@ -118,8 +133,9 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Ring { visible: root.s("battery") !== "none"; Layout.leftMargin: 8; Layout.preferredWidth: 36; Layout.preferredHeight: 36; percent: Number(root.s("battery")) || 0; charging: root.s("charging") === "Charging" }
-                PC3.Label { visible: root.s("battery") !== "none"; Layout.leftMargin: 10; text: root.s("charging") === "Charging" ? i18n("Charging") : i18n("Battery") }
+                Ring { visible: root.s("charging") === "Discharging" && Number(root.s("battery")) < 100; Layout.leftMargin: 8; Layout.preferredWidth: 36; Layout.preferredHeight: 36; percent: Number(root.s("battery")) || 0 }
+                Cell { visible: root.s("battery") !== "none" && !(root.s("charging") === "Discharging" && Number(root.s("battery")) < 100); Layout.leftMargin: 10; Layout.preferredWidth: 30; Layout.preferredHeight: 16; percent: Number(root.s("battery")) || 0; plugged: !["Discharging", "Unknown", "none"].includes(root.s("charging")) }
+                PC3.Label { visible: root.s("battery") !== "none"; Layout.leftMargin: 10; text: root.s("charging") === "Charging" ? i18n("%1%, charging", root.s("battery")) : root.s("charging") === "Discharging" && Number(root.s("battery")) < 100 ? i18n("Battery") : i18n("%1%", root.s("battery")) }
                 Item { Layout.fillWidth: true }
                 RoundButton { glyph: "view-fullscreen-symbolic"; tip: i18n("Take a screenshot"); onClicked: root.open("spectacle") }
                 RoundButton { glyph: "settings-configure"; tip: i18n("System Settings"); onClicked: root.open("systemsettings") }

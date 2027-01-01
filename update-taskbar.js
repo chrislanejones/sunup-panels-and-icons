@@ -1,5 +1,5 @@
 // Brings an Ember taskbar from an older version up to date: battery ring, matching
-// icon sizes, and the Ember show desktop button.
+// icon sizes and spacing, and the Ember show desktop button.
 // The ring replaces KDE's battery icon, which moves behind the tray's arrow.
 // Tray icons grow with the taskbar, so they match the buttons beside them.
 function emberTray(tray) {
@@ -10,6 +10,7 @@ function emberTray(tray) {
     for (var h = 0; h < where.length; h++) {
         where[h].currentConfigGroup = ["General"];
         where[h].writeConfig("scaleIconsToFit", true);
+        where[h].writeConfig("iconSpacing", 0);
         where[h].reloadConfig();
         var l = where[h].readConfig("hiddenItems", []);
         if (typeof l === "string") l = l.length ? l.split(",") : [];
@@ -24,6 +25,11 @@ for (var i = 0; i < all.length; i++) {
         if (ws[k].type === "org.ember.quicksettings") qs = ws[k];
         if (ws[k].type === "org.ember.battery") has = true;
         if (ws[k].type === "org.kde.plasma.systemtray") emberTray(ws[k]);
+        if (ws[k].type === "org.kde.plasma.icontasks") {
+            ws[k].currentConfigGroup = ["General"];
+            // Closer together, unless you chose a spacing yourself.
+            if (String(ws[k].readConfig("iconSpacing", 1)) === "1") { ws[k].writeConfig("iconSpacing", 0); ws[k].reloadConfig(); }
+        }
         if (ws[k].type === "org.kde.plasma.showdesktop") peek = ws[k];
     }
     if (qs && !has) { var b = all[i].addWidget("org.ember.battery"); b.index = qs.index + 1; }

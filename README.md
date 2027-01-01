@@ -22,7 +22,8 @@ installer from inside the folder:
     cd sunup-panels-and-icons
     ./install.sh
 
-Do not use sudo. Then log out and back in once.
+Do not use sudo. The taskbar restarts by itself at the end. Close and
+reopen your apps to see their new icons.
 
 - Light mode: `./install.sh --light`
 - Back to dark: `./install.sh --dark`
@@ -60,10 +61,10 @@ on the computer but are switched off.
 |---|---|
 | Colors | Ember Dark and Ember Light for KDE apps |
 | Plasma theme | Rounded popups, notifications, taskbar, one mark per open app |
-| [Icons](docs/icons/README.md) | 187 apps, 15 places, 11 file types, and matching system icons |
+| [Icons](docs/icons/README.md) | 187 apps in dark and light, 15 places, 11 file types, and matching system icons |
 | Ember Start Menu | Search, pinned apps, recent files, power buttons |
 | Ember Quick Settings | Wi-Fi, Bluetooth, night light, do not disturb, airplane mode, power saver, sound, brightness, media |
-| Battery ring | A yellow ring around the exact percent. Red at 15% and under, a bolt while charging. Click it for time left. On a thin taskbar (under 40 pixels) it turns into a regular battery. |
+| Battery ring | A yellow ring around the exact percent. Becomes a battery with a lightning bolt while plugged in. Red at 15% and under. Click it for time left. On a thin taskbar (under 40 pixels) it turns into a regular battery. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
 | Show desktop button | Hides your windows, and brings them back |
 | Volume, mic and brightness pop-ups | A small pill with an amber bar |

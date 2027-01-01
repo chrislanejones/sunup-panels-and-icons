@@ -18,7 +18,12 @@ battery turns red.
 
 ## App icons
 
-![All app icons](../images/app-icons.png)
+Every app icon has a dark version. Dark mode uses the dark ones and light mode
+uses the light ones, and they switch when you change modes.
+
+![App icons in dark mode](../images/app-icons-dark.png)
+
+![App icons in light mode](../images/app-icons-light.png)
 
 Nine of them have separate, simpler drawings for small sizes, so they stay clear
 on a thin taskbar:
@@ -38,11 +43,12 @@ on a thin taskbar:
 | To change | Edit, then run | Needs |
 |---|---|---|
 | System icons | `python3 icon-source/build_system.py` | `shapely` (Python) |
-| Firefox, Chrome, Chromium, VLC, Blender, Spotify, Steam, Telegram, Discord | `python3 icon-source/build.py` | `rsvg-convert` |
+| Firefox, Chrome, Chromium, VLC, Blender, Spotify, Steam, Telegram, Discord, start button | `python3 icon-source/build.py` | `rsvg-convert` |
+| Dark app icons, after changing any app icon | `python3 icon-source/build_dark.py` | `pillow`, `numpy` (Python) and `rsvg-convert` |
 | The pictures on this page | `python3 icon-source/build_gallery.py` | `PySide6` (Python) |
 
 The other app icons, folders and file types are finished PNG files in
-`icons/Ember-Icons`.
+`icons/Ember-Icons`. The dark ones are in `icons/Ember-Icons-Dark`.
 
 App logos belong to their owners. See the [notice](../../icons/Ember-Icons/NOTICE.txt).
 

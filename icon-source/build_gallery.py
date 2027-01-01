@@ -40,12 +40,13 @@ def symbol(p, name, x, y, size, color):
     QSvgRenderer(QByteArray(svg.encode())).render(p, QRectF(x, y, size, size))
 
 
-def pictures(folder, out, cols, size=84, skip=r"^osd-"):
+def pictures(folder, out, cols, size=84, skip=r"^osd-", theme=THEME, mode=DARK):
     files = [f for f in sorted((THEME / "128x128" / folder).glob("*.png"), key=lambda f: f.name.lower())
              if not f.is_symlink() and not re.search(skip, f.name)]
     cell, rows = size + 32, -(-len(files) // cols)
-    im, p = canvas(cols * cell + 32, rows * cell + 32, DARK[0])
+    im, p = canvas(cols * cell + 32, rows * cell + 32, mode[0])
     for i, f in enumerate(files):
+        f = theme / f.relative_to(THEME)
         p.drawImage(QRectF(32 + i % cols * cell, 32 + i // cols * cell, size, size), QImage(str(f)))
     p.end()
     im.save(str(OUT / out))
@@ -85,14 +86,15 @@ def sizes():
         text(p, 24, y + show / 2 - 12, 120, label, DARK[1], 22, align=Qt.AlignLeft)
         p.setRenderHint(QPainter.SmoothPixmapTransform, px == 256)   # small ones: show the real pixels
         for i, a in enumerate(apps):
-            p.drawImage(QRectF(150 + i * 150 + (128 - show) / 2, y, show, show), QImage(str(THEME / f"{px}x{px}" / "apps" / f"{a}.png")))
+            p.drawImage(QRectF(150 + i * 150 + (128 - show) / 2, y, show, show), QImage(str(ROOT / "icons" / "Ember-Icons-Dark" / f"{px}x{px}" / "apps" / f"{a}.png")))
         y += show + 26
     p.end()
     im.save(str(OUT / "app-icon-sizes.png"))
 
 
 OUT.mkdir(parents=True, exist_ok=True)
-pictures("apps", "app-icons.png", 14)
+pictures("apps", "app-icons-dark.png", 14, theme=ROOT / "icons" / "Ember-Icons-Dark")
+pictures("apps", "app-icons-light.png", 14, mode=LIGHT)
 pictures("places", "folders.png", 14)
 pictures("mimetypes", "file-types.png", 14)
 system(DARK, "system-icons-dark.png")

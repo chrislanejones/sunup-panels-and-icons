@@ -13,6 +13,9 @@ PlasmoidItem {
     property string state_: ""
     property int minutes: -1
     readonly property bool charging: state_ === "Charging"
+    // The ring is for running on the battery. Otherwise show a battery, with a bolt on the charger.
+    readonly property bool inUse: state_ === "Discharging" && percent < 100
+    readonly property bool plugged: state_ !== "" && state_ !== "Discharging" && state_ !== "Unknown"
     readonly property string helper: Qt.resolvedUrl("../code/battery.sh").toString().replace(/^file:\/\//, "")
     readonly property string cmd: "bash '" + helper.replace(/'/g, "'\\''") + "'"
     readonly property string words: {
@@ -28,7 +31,7 @@ PlasmoidItem {
         return charging ? i18n("%1 until full", t) : i18n("%1 left", t)
     }
     Plasmoid.icon: "battery-good"
-    Plasmoid.status: percent < 0 ? PlasmaCore.Types.HiddenStatus : (percent <= 15 && !charging ? PlasmaCore.Types.NeedsAttentionStatus : PlasmaCore.Types.ActiveStatus)
+    Plasmoid.status: percent < 0 ? PlasmaCore.Types.HiddenStatus : (inUse && percent <= 15 ? PlasmaCore.Types.NeedsAttentionStatus : PlasmaCore.Types.ActiveStatus)
     toolTipMainText: percent < 0 ? i18n("No battery") : i18n("Battery %1%", percent)
     toolTipSubText: timeText !== "" ? words + ", " + timeText : words
 
@@ -43,17 +46,20 @@ PlasmoidItem {
         }
     }
     function refresh() { ds.connectSource(cmd) }
-    Timer { interval: root.expanded ? 4000 : 15000; repeat: true; running: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    // Look again right after the charger is plugged in or pulled out.
+    P5.DataSource { engine: "powermanagement"; connectedSources: ["AC Adapter"]; onDataChanged: { root.refresh(); soon.restart() } }
+    Timer { id: soon; interval: 1500; onTriggered: root.refresh() }
+    Timer { interval: 5000; repeat: true; running: true; triggeredOnStart: true; onTriggered: root.refresh() }
 
     compactRepresentation: MouseArea {
         id: spot
         readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         readonly property real room: (upright ? width : height) - 4
         // Under 28 the number is too small to read, so show the regular battery.
-        readonly property bool ring: room >= 28
+        readonly property bool ring: root.inUse && room >= 28
         // A little bigger than the icons beside it, because of the number inside.
-        readonly property real dial: Math.round(Math.min(room, Math.max(30, room * 0.76)))
-        readonly property real along: ring ? dial + 10 : 30
+        readonly property real dial: Math.round(Math.min(room, Math.max(30, room * 0.8)))
+        readonly property real along: ring ? dial + 4 : cell.width + 8
         Layout.minimumWidth: upright ? -1 : along
         Layout.maximumWidth: upright ? Infinity : along
         Layout.minimumHeight: upright ? along : -1
@@ -62,8 +68,8 @@ PlasmoidItem {
         Accessible.role: Accessible.Button
         Accessible.name: root.toolTipMainText + ", " + root.toolTipSubText
         onClicked: root.expanded = !root.expanded
-        Ring { visible: spot.ring; anchors.centerIn: parent; width: spot.dial; height: width; percent: Math.max(0, root.percent); charging: root.charging }
-        Cell { visible: !spot.ring; anchors.centerIn: parent; height: Math.max(10, Math.min(11, Math.round(spot.room * 0.5))); width: Math.round(height * 1.85); percent: Math.max(0, root.percent); charging: root.charging }
+        Ring { visible: spot.ring; anchors.centerIn: parent; width: spot.dial; height: width; percent: Math.max(0, root.percent) }
+        Cell { id: cell; visible: !spot.ring; anchors.centerIn: parent; height: Math.round(Math.max(11, spot.room * 0.33)); width: Math.round(height * 1.85); percent: Math.max(0, root.percent); plugged: root.plugged }
     }
 
     fullRepresentation: Item {
@@ -76,8 +82,10 @@ PlasmoidItem {
         ColumnLayout {
             anchors { fill: parent; margins: 14 }
             spacing: 4
-            Ring { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 150; Layout.preferredHeight: 150; Layout.topMargin: 6; thick: 13; percent: Math.max(0, root.percent); charging: root.charging; showSign: true }
-            PC3.Label { Layout.topMargin: 12; Layout.alignment: Qt.AlignHCenter; text: root.words; font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
+            Ring { visible: root.inUse; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 150; Layout.preferredHeight: 150; Layout.topMargin: 6; thick: 13; percent: Math.max(0, root.percent); showSign: true }
+            Cell { visible: !root.inUse; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 126; Layout.preferredHeight: 66; Layout.topMargin: 24; percent: Math.max(0, root.percent); plugged: root.plugged }
+            PC3.Label { visible: !root.inUse; Layout.topMargin: 16; Layout.alignment: Qt.AlignHCenter; text: i18n("%1%", root.percent); font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2 }
+            PC3.Label { Layout.topMargin: root.inUse ? 12 : 0; Layout.alignment: Qt.AlignHCenter; text: root.words; font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
             PC3.Label { Layout.alignment: Qt.AlignHCenter; visible: text !== ""; text: root.timeText; color: Kirigami.Theme.disabledTextColor }
             Item { Layout.fillHeight: true }
             T.AbstractButton {

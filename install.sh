@@ -40,7 +40,8 @@ cp -rT plasma "$data/plasma" &&
 cp -rT wallpapers "$data/wallpapers" &&
 cp -rT konsole "$data/konsole" &&
 sh icons/clean-old.sh "$data/icons/Ember-Icons" &&
-mkdir -p "$data/icons" && cp -rPT --remove-destination icons/Ember-Icons "$data/icons/Ember-Icons" || die "Copying failed. Nothing has been switched on yet."
+mkdir -p "$data/icons" && cp -rPT --remove-destination icons/Ember-Icons "$data/icons/Ember-Icons" &&
+cp -rPT --remove-destination icons/Ember-Icons-Dark "$data/icons/Ember-Icons-Dark" || die "Copying failed. Nothing has been switched on yet."
 chmod -R u+rwX "$data/plasma/plasmoids/org.ember.launcher" "$data/plasma/plasmoids/org.ember.quicksettings"
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
 
@@ -107,6 +108,22 @@ picker() {
 }
 picker
 
+# ---- Plasma keeps old widgets and icons in memory, so start the desktop again
+say "Restarting the desktop"
+echo "The taskbar disappears for a moment. Your open windows stay."
+rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/icon-cache.kcache"   # KDE rebuilds this by itself
+busctl --user emit /KIconLoader org.kde.KIconLoader iconChanged i 0 2>/dev/null
+up() { busctl --user status org.kde.plasmashell >/dev/null 2>&1; }
+if systemctl --user is-active --quiet plasma-plasmashell.service 2>/dev/null; then
+  systemctl --user restart plasma-plasmashell.service
+else
+  busctl --user --timeout=5 call org.kde.plasmashell /MainApplication org.qtproject.Qt.QCoreApplication quit >/dev/null 2>&1
+  for i in $(seq 1 10); do up || break; sleep 1; done
+  up || setsid plasmashell >/dev/null 2>&1 < /dev/null &
+fi
+sleep 2; for i in $(seq 1 15); do up && break; sleep 1; done
+up || echo "The desktop did not come back by itself. Log out and back in."
+
 say "All set"
-echo "Log out and back in once, so every app picks up the new icons and colors."
+echo "Apps that are open now get their new icons when you close and reopen them."
 echo "To go back: ./undo.sh"

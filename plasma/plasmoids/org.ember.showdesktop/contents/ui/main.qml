@@ -17,10 +17,10 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     fullRepresentation: MouseArea {
         readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-        Layout.minimumWidth: upright ? -1 : height
-        Layout.maximumWidth: upright ? Infinity : height
-        Layout.minimumHeight: upright ? width : -1
-        Layout.maximumHeight: upright ? width : Infinity
+        Layout.minimumWidth: upright ? -1 : Math.round(height * 0.8)
+        Layout.maximumWidth: upright ? Infinity : Math.round(height * 0.8)
+        Layout.minimumHeight: upright ? Math.round(width * 0.8) : -1
+        Layout.maximumHeight: upright ? Math.round(width * 0.8) : Infinity
         hoverEnabled: true
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
@@ -29,6 +29,6 @@ PlasmoidItem {
         Keys.onPressed: event => { if ([Qt.Key_Space, Qt.Key_Enter, Qt.Key_Return, Qt.Key_Select].includes(event.key)) { root.toggle(); event.accepted = true } }
         onClicked: root.toggle()
         PlasmaCore.ToolTipArea { anchors.fill: parent; mainText: root.toolTipMainText }
-        Kirigami.Icon { anchors.fill: parent; source: Plasmoid.icon; active: parent.containsMouse }
+        Kirigami.Icon { anchors.centerIn: parent; width: parent.upright ? parent.width : parent.height; height: width; source: Plasmoid.icon; active: parent.containsMouse }
     }
 }
