@@ -73,6 +73,15 @@ on the computer but are switched off.
   and back in. KDE's own buttons come back.
 - The login screen (before you sign in) is not changed.
 
+## Changing the icons
+
+Firefox, Chrome, Chromium, VLC, Blender, Spotify, Steam, Telegram and Discord are
+drawn by a script, with separate simpler drawings for 16, 22 and 24 pixels:
+
+    python3 icon-source/build.py
+
+It needs `rsvg-convert` (the package is called `librsvg` or `librsvg2-bin`).
+
 ## License
 
 - Widgets and Plasma theme: GPL-3.0-or-later, see [LICENSE](LICENSE)
@@ -80,3 +89,4 @@ on the computer but are switched off.
 - Small toolbar icons: unchanged copies from
   [KDE Breeze Icons](https://invent.kde.org/frameworks/breeze-icons), LGPL-3.0-or-later,
   see [the license](icons/Ember-Icons/LICENSE-Breeze-icons.txt) and [notice](icons/Ember-Icons/NOTICE.txt)
+- App logos belong to their owners, see the [notice](icons/Ember-Icons/NOTICE.txt)

@@ -39,7 +39,7 @@ cp -rT color-schemes "$data/color-schemes" &&
 cp -rT plasma "$data/plasma" &&
 cp -rT wallpapers "$data/wallpapers" &&
 cp -rT konsole "$data/konsole" &&
-mkdir -p "$data/icons" && cp -rPT icons "$data/icons" || die "Copying failed. Nothing has been switched on yet."
+mkdir -p "$data/icons" && cp -rPT --remove-destination icons "$data/icons" || die "Copying failed. Nothing has been switched on yet."
 chmod -R u+rwX "$data/plasma/plasmoids/org.ember.launcher" "$data/plasma/plasmoids/org.ember.quicksettings"
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
 
