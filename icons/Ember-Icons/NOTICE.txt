@@ -1,4 +1,5 @@
 The colored PNG icons are original Ember drawings.
-The small SVG icons are unchanged copies from KDE Breeze Icons (LGPL-3.0-or-later), https://invent.kde.org/frameworks/breeze-icons
+The SVG icons in the system folder are original Ember drawings.
+The other small SVG icons are unchanged copies from KDE Breeze Icons (LGPL-3.0-or-later), https://invent.kde.org/frameworks/breeze-icons
 The Firefox, Chrome, Chromium, VLC, Blender, Spotify, Steam, Telegram and Discord icons show those projects' logos redrawn in the Ember style, partly from Simple Icons outlines (CC0), https://simpleicons.org
 Those logos are trademarks of their owners. Ember is not connected to or endorsed by them.

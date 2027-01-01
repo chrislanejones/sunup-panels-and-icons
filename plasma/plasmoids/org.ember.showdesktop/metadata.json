@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [{ "Name": "Chris Lane Jones" }],
+    "Category": "Windows and Tasks",
+    "Description": "Shows the desktop. Click again to bring your windows back",
+    "EnabledByDefault": true,
+    "Icon": "user-desktop-symbolic",
+    "Id": "org.ember.showdesktop",
+    "License": "GPL-3.0-or-later",
+    "Name": "Ember Show Desktop",
+    "Version": "1.0"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

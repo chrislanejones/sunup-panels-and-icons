@@ -39,7 +39,8 @@ cp -rT color-schemes "$data/color-schemes" &&
 cp -rT plasma "$data/plasma" &&
 cp -rT wallpapers "$data/wallpapers" &&
 cp -rT konsole "$data/konsole" &&
-mkdir -p "$data/icons" && cp -rPT --remove-destination icons "$data/icons" || die "Copying failed. Nothing has been switched on yet."
+sh icons/clean-old.sh "$data/icons/Ember-Icons" &&
+mkdir -p "$data/icons" && cp -rPT --remove-destination icons/Ember-Icons "$data/icons/Ember-Icons" || die "Copying failed. Nothing has been switched on yet."
 chmod -R u+rwX "$data/plasma/plasmoids/org.ember.launcher" "$data/plasma/plasmoids/org.ember.quicksettings"
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
 
@@ -56,10 +57,9 @@ else echo "Konsole keeps your own profile. Ember colors are in its Appearance se
 if [ $taskbar = 1 ]; then
   say "Setting up the taskbar"
   if grep -q '^plugin=org.ember.launcher$' "$conf/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
-    if grep -q '^plugin=org.ember.battery$' "$conf/plasma-org.kde.plasma.desktop-appletsrc"; then echo "The Ember taskbar is already there."
-    elif busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat add-battery.js)" >/dev/null; then
-      sleep 12; echo "Added the battery ring to your Ember taskbar."
-    else echo "Could not add the battery ring. Right-click the taskbar and add Ember Battery Ring."; fi
+    if busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat update-taskbar.js)" >/dev/null; then
+      sleep 12; echo "Your Ember taskbar is up to date."
+    else echo "Could not update your Ember taskbar. Run ./install.sh again after you log back in."; fi
   elif busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat panel.js)" >/dev/null; then
     # Plasma saves the new taskbar a little later. Wait until every part is on disk.
     rc="$conf/plasma-org.kde.plasma.desktop-appletsrc"; ok=0
@@ -68,7 +68,7 @@ if [ $taskbar = 1 ]; then
       sleep 1; printf .
       if grep -q '^plugin=org.ember.launcher$' "$rc" && grep -q '^plugin=org.ember.quicksettings$' "$rc" && grep -q '^plugin=org.ember.battery$' "$rc" &&
          grep -q '^plugin=org.kde.plasma.systemtray$' "$rc" &&
-         grep -q '^plugin=org.kde.plasma.showdesktop$' "$rc"; then ok=1; break; fi
+         grep -q '^plugin=org.ember.showdesktop$' "$rc"; then ok=1; break; fi
     done; echo
     sleep 5
     if [ $ok = 1 ]; then echo "Done. Your pinned apps came along."

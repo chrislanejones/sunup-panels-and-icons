@@ -51,7 +51,9 @@ PlasmoidItem {
         readonly property real room: (upright ? width : height) - 4
         // Under 28 the number is too small to read, so show the regular battery.
         readonly property bool ring: room >= 28
-        readonly property real along: ring ? Math.min(36, room) + 10 : 30
+        // A little bigger than the icons beside it, because of the number inside.
+        readonly property real dial: Math.round(Math.min(room, Math.max(30, room * 0.76)))
+        readonly property real along: ring ? dial + 10 : 30
         Layout.minimumWidth: upright ? -1 : along
         Layout.maximumWidth: upright ? Infinity : along
         Layout.minimumHeight: upright ? along : -1
@@ -60,8 +62,8 @@ PlasmoidItem {
         Accessible.role: Accessible.Button
         Accessible.name: root.toolTipMainText + ", " + root.toolTipSubText
         onClicked: root.expanded = !root.expanded
-        Ring { visible: spot.ring; anchors.centerIn: parent; width: Math.round(Math.min(36, spot.room)); height: width; percent: Math.max(0, root.percent); charging: root.charging }
-        Cell { visible: !spot.ring; anchors.centerIn: parent; height: Math.max(10, Math.min(13, Math.round(spot.room * 0.62))); width: Math.round(height * 1.85); percent: Math.max(0, root.percent); charging: root.charging }
+        Ring { visible: spot.ring; anchors.centerIn: parent; width: spot.dial; height: width; percent: Math.max(0, root.percent); charging: root.charging }
+        Cell { visible: !spot.ring; anchors.centerIn: parent; height: Math.max(10, Math.min(11, Math.round(spot.room * 0.5))); width: Math.round(height * 1.85); percent: Math.max(0, root.percent); charging: root.charging }
     }
 
     fullRepresentation: Item {

@@ -23,5 +23,6 @@ esac
 mkdir -p /root/.config /root/.local/share/icons
 if [ -e "$g" ] && [ ! -e "$b" ] && ! head -1 "$g" | grep -q '^# Ember'; then cp -p "$g" "$b"; fi
 { echo "# Ember"; cat "color-schemes/$s.colors"; printf '\n[Icons]\nTheme=Ember-Icons\n\n[KDE]\nwidgetStyle=Breeze\n'; } > "$g"
+sh icons/clean-old.sh /root/.local/share/icons/Ember-Icons
 cp -rPT --remove-destination --no-preserve=ownership icons/Ember-Icons /root/.local/share/icons/Ember-Icons
 echo "Done. Close and reopen Btrfs Assistant to see it."

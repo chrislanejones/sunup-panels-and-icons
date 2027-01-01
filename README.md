@@ -3,16 +3,16 @@
 Panels, widgets and icons for KDE Plasma 6, in a warm sunrise style with light
 and dark modes. The theme shows up in KDE as **Ember**.
 
-![Ember Dark with Quick Settings open](plasma/look-and-feel/org.ember.dark/contents/previews/fullscreenpreview.jpg)
+**See more: [Icons](docs/icons/README.md) · [Layouts](docs/layouts/README.md)**
 
-![Ember Light with Quick Settings open](plasma/look-and-feel/org.ember.light/contents/previews/fullscreenpreview.jpg)
+![Ember Dark with a file window and Quick Settings open](plasma/look-and-feel/org.ember.dark/contents/previews/fullscreenpreview.jpg)
 
-<details>
-<summary>Battery ring and monitor picker</summary>
+![Ember Light with a file window and Quick Settings open](plasma/look-and-feel/org.ember.light/contents/previews/fullscreenpreview.jpg)
 
-![Battery ring and monitor picker in dark and light](docs/battery-and-monitor-picker.png)
-
-</details>
+| [Icons](docs/icons/README.md) | [Layouts](docs/layouts/README.md) |
+|---|---|
+| [![System icons](docs/images/system-icons-dark.png)](docs/icons/README.md) | [![Start menu](docs/images/start-menu-dark.jpg)](docs/layouts/README.md) |
+| App, system, folder and file icons | Taskbar, start menu, Quick Settings, battery and monitor picker |
 
 ## Install
 
@@ -37,6 +37,15 @@ Apps that run as administrator cannot see your settings, so they need one more s
 Use `--light` for light mode, or `--undo` to turn it off. KDE Partition Manager
 does not need this.
 
+## Update
+
+Get the new version and run the installer again. It updates your Ember taskbar too:
+
+    git pull
+    ./install.sh
+
+Add `--light` if you use light mode, or `--no-taskbar` to leave the taskbar alone.
+
 ## Go back
 
     ./undo.sh
@@ -51,42 +60,27 @@ on the computer but are switched off.
 |---|---|
 | Colors | Ember Dark and Ember Light for KDE apps |
 | Plasma theme | Rounded popups, notifications, taskbar, one mark per open app |
-| Icons | 188 apps, 13 folders, 11 file types |
+| [Icons](docs/icons/README.md) | 187 apps, 15 places, 11 file types, and matching system icons |
 | Ember Start Menu | Search, pinned apps, recent files, power buttons |
 | Ember Quick Settings | Wi-Fi, Bluetooth, night light, do not disturb, airplane mode, power saver, sound, brightness, media |
 | Battery ring | A yellow ring around the exact percent. Red at 15% and under, a bolt while charging. Click it for time left. On a thin taskbar (under 40 pixels) it turns into a regular battery. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
+| Show desktop button | Hides your windows, and brings them back |
 | Volume, mic and brightness pop-ups | A small pill with an amber bar |
 | Wallpaper | Sunrise in light and dark, up to 5120 x 1440 |
 | Konsole colors | Used unless you already chose your own Konsole profile |
 
 ## Good to know
 
-- Right-click an app in the start menu to pin or unpin it.
-- Night light turns on right away the first time. If you set a schedule in
-  System Settings, the button follows that schedule.
-- Airplane mode turns off Wi-Fi and Bluetooth, and remembers what was on.
-- Monitor picker: press Meta+P (the Windows key and P). Press it again or use the
-  arrow keys to move, Enter to choose, 1 to 6 to jump straight to one, Esc to cancel.
-- If the picker ever stops opening after a big KDE update, delete
-  `~/.config/systemd/user/plasma-kscreen-osd.service.d/ember.conf`, then log out
-  and back in. KDE's own buttons come back.
+- Tips for each part are on the [Layouts](docs/layouts/README.md) page.
+- How to change the icons is on the [Icons](docs/icons/README.md) page.
 - The login screen (before you sign in) is not changed.
-
-## Changing the icons
-
-Firefox, Chrome, Chromium, VLC, Blender, Spotify, Steam, Telegram and Discord are
-drawn by a script, with separate simpler drawings for 16, 22 and 24 pixels:
-
-    python3 icon-source/build.py
-
-It needs `rsvg-convert` (the package is called `librsvg` or `librsvg2-bin`).
 
 ## License
 
 - Widgets and Plasma theme: GPL-3.0-or-later, see [LICENSE](LICENSE)
 - Wallpaper: CC-BY-SA-4.0
-- Small toolbar icons: unchanged copies from
+- System icons are original. The remaining small toolbar icons are unchanged copies from
   [KDE Breeze Icons](https://invent.kde.org/frameworks/breeze-icons), LGPL-3.0-or-later,
   see [the license](icons/Ember-Icons/LICENSE-Breeze-icons.txt) and [notice](icons/Ember-Icons/NOTICE.txt)
 - App logos belong to their owners, see the [notice](icons/Ember-Icons/NOTICE.txt)
