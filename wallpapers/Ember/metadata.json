@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Chris Lane Jones"
+      }
+    ],
+    "Id": "Ember",
+    "License": "CC-BY-SA-4.0",
+    "Name": "Ember"
+  }
+}

@@ -1,0 +1,5 @@
+module org.kde.plasma.components
+Button 254.0 Button.qml
+Button 3.0 Button.qml
+ToolTip 254.0 ToolTip.qml
+ToolTip 3.0 ToolTip.qml

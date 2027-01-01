@@ -1,0 +1,5 @@
+# Release bundles; the unpacked source is what's tracked
+*.tar.gz
+
+# Large self-contained design export (25 MB)
+KDE Wi-Fi panel designs - System panels.html

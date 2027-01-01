@@ -1,0 +1,2 @@
+The colored PNG icons are original Ember drawings.
+The small SVG icons are unchanged copies from KDE Breeze Icons (LGPL-3.0-or-later), https://invent.kde.org/frameworks/breeze-icons

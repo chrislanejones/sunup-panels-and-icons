@@ -1,0 +1,17 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Chris Lane Jones"
+      }
+    ],
+    "Category": "",
+    "Description": "Warm amber theme. Follows the Ember Dark or Ember Light colors.",
+    "EnabledByDefault": true,
+    "Id": "ember",
+    "License": "GPL-3.0-or-later",
+    "Name": "Ember",
+    "Version": "1.0"
+  },
+  "X-Plasma-API": "5.0"
+}

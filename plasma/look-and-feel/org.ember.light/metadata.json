@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Chris Lane Jones"
+      }
+    ],
+    "Category": "",
+    "Description": "Amber on soft white",
+    "Id": "org.ember.light",
+    "License": "GPL-3.0-or-later",
+    "Name": "Ember Light",
+    "Version": "1.0"
+  },
+  "Keywords": "Desktop;Workspace;Appearance;Look and Feel;",
+  "X-Plasma-APIVersion": "2"
+}
