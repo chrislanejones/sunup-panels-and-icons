@@ -35,6 +35,29 @@ PlasmoidItem {
     toolTipMainText: percent < 0 ? i18n("No battery") : i18n("Battery %1%", percent)
     toolTipSubText: timeText !== "" ? words + ", " + timeText : words
 
+    // power mode: the same three that Meta+B steps through
+    readonly property string pp: "busctl --system %1 org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles "
+    readonly property string askMode: pp.replace("%1", "get-property") + "ActiveProfile Profiles"
+    property string mode: ""
+    property var modes: []
+    P5.DataSource {
+        id: power
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source)
+            if (source !== root.askMode) { root.askPower(); return }
+            const out = data["stdout"] || "", now = out.match(/^s "([a-z-]+)"/)
+            root.mode = now ? now[1] : ""
+            root.modes = ["power-saver", "balanced", "performance"].filter(m => out.includes('"Profile" s "' + m + '"'))
+        }
+    }
+    function askPower() { power.connectSource(askMode) }
+    function useMode(m) { mode = m; power.connectSource(pp.replace("%1", "set-property") + "ActiveProfile s " + m) }
+    onExpandedChanged: if (expanded) askPower()
+    // keeps up with Meta+B while it is open
+    Timer { interval: 2000; repeat: true; running: root.expanded; onTriggered: root.askPower() }
+    Component.onCompleted: askPower()
+
     P5.DataSource {
         id: ds
         engine: "executable"
@@ -76,9 +99,9 @@ PlasmoidItem {
         Layout.preferredWidth: 300
         Layout.minimumWidth: 300
         Layout.maximumWidth: 300
-        Layout.preferredHeight: 300
-        Layout.minimumHeight: 300
-        Layout.maximumHeight: 300
+        Layout.preferredHeight: root.modes.length ? 372 : 300
+        Layout.minimumHeight: root.modes.length ? 372 : 300
+        Layout.maximumHeight: root.modes.length ? 372 : 300
         ColumnLayout {
             anchors { fill: parent; margins: 14 }
             spacing: 4
@@ -88,6 +111,50 @@ PlasmoidItem {
             PC3.Label { Layout.topMargin: root.inUse ? 12 : 0; Layout.alignment: Qt.AlignHCenter; text: root.words; font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
             PC3.Label { Layout.alignment: Qt.AlignHCenter; visible: text !== ""; text: root.timeText; color: Kirigami.Theme.disabledTextColor }
             Item { Layout.fillHeight: true }
+            Rectangle {
+                visible: root.modes.length > 0
+                Layout.fillWidth: true
+                Layout.bottomMargin: 4
+                implicitHeight: 62
+                radius: 12
+                color: Qt.alpha(Kirigami.Theme.textColor, 0.06)
+                RowLayout {
+                    anchors { fill: parent; margins: 3 }
+                    spacing: 3
+                    Repeater {
+                        model: root.modes
+                        T.AbstractButton {
+                            id: pick
+                            required property string modelData
+                            readonly property bool on: root.mode === modelData
+                            readonly property color ink: on ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Layout.preferredWidth: 1
+                            hoverEnabled: true
+                            focusPolicy: Qt.StrongFocus
+                            text: modelData === "power-saver" ? i18n("Saver") : modelData === "balanced" ? i18n("Balanced") : i18n("Performance")
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: i18n("Power mode: %1", text)
+                            Accessible.checked: on
+                            onClicked: root.useMode(modelData)
+                            Keys.onReturnPressed: clicked()
+                            background: Rectangle {
+                                radius: 10
+                                color: pick.on ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, pick.down ? 0.18 : pick.hovered ? 0.11 : 0)
+                                border.width: pick.visualFocus ? 2 : 0
+                                border.color: Kirigami.Theme.textColor
+                                Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
+                            }
+                            contentItem: ColumnLayout {
+                                spacing: 2
+                                Kirigami.Icon { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; source: Qt.resolvedUrl("mode-" + pick.modelData + ".svg"); isMask: true; color: pick.ink }
+                                PC3.Label { Layout.alignment: Qt.AlignHCenter; text: pick.text; font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.smallFont.pointSize; color: pick.ink }
+                            }
+                        }
+                    }
+                }
+            }
             T.AbstractButton {
                 id: go
                 Layout.fillWidth: true

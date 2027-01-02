@@ -8,6 +8,8 @@
     <entry name="weather" type="Bool"><default>false</default></entry>
     <!-- c or f; empty follows the system's measurement setting -->
     <entry name="unit" type="String"><default></default></entry>
+    <!-- heads-ups already given, so each is said once -->
+    <entry name="said" type="String"><default></default></entry>
     <entry name="announce" type="Bool"><default>false</default></entry>
     <!-- up to four towns, as JSON. place, lat and lon held the only one before -->
     <entry name="cities" type="String"><default></default></entry>

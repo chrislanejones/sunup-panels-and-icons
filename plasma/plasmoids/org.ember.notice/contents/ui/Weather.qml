@@ -54,12 +54,12 @@ Item {
         for (const city of cities) {
             const unit = fahrenheit
             get("https://api.open-meteo.com/v1/forecast?latitude=" + city.lat + "&longitude=" + city.lon
-                + "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto"
-                + (unit ? "&temperature_unit=fahrenheit" : ""), data => {
+                + "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&forecast_days=7&timezone=auto"
+                + (unit ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : ""), data => {
                 if (unit !== weather.fahrenheit) return   // switched while waiting
                 const all = Object.assign({}, weather.forecasts)
                 all[key(city)] = { temp: Math.round(data.current.temperature_2m), code: data.current.weather_code,
-                    days: data.daily.time.map((t, i) => ({ date: new Date(t + "T12:00"), code: data.daily.weather_code[i], high: Math.round(data.daily.temperature_2m_max[i]), low: Math.round(data.daily.temperature_2m_min[i]) })) }
+                    days: data.daily.time.map((t, i) => ({ date: new Date(t + "T12:00"), code: data.daily.weather_code[i], high: Math.round(data.daily.temperature_2m_max[i]), low: Math.round(data.daily.temperature_2m_min[i]), gust: Math.round(data.daily.wind_gusts_10m_max[i]) })) }
                 weather.forecasts = all
                 weather.arrived()
             })
@@ -72,6 +72,31 @@ Item {
         Plasmoid.configuration.weather = false
         Plasmoid.configuration.place = ""
         refresh()
+    }
+    // What is worth saying out loud, from the forecast: rough weather in the next
+    // three days anywhere, and on Thursday and Friday the weekend where you are
+    // first on the list. These are not official weather warnings.
+    function headsUps(today) {
+        const said = []
+        const day = d => d.date.toDateString() === today.toDateString() ? i18n("today") : Qt.locale().toString(d.date, "dddd")
+        for (const city of cities) {
+            const sky = forecasts[key(city)]
+            if (!sky) continue
+            for (const d of sky.days.slice(0, 3)) {
+                const hot = d.high >= (fahrenheit ? 100 : 38), cold = d.low <= (fahrenheit ? 10 : -12), windy = d.gust >= (fahrenheit ? 45 : 72)
+                const what = d.code >= 95 ? i18n("Thunderstorms") : d.code === 66 || d.code === 67 ? i18n("Freezing rain") : d.code === 75 || d.code === 86 ? i18n("Heavy snow")
+                           : d.code === 65 || d.code === 82 ? i18n("Heavy rain") : windy ? i18n("Strong wind") : hot ? i18n("Extreme heat") : cold ? i18n("Bitter cold") : ""
+                if (what) said.push({ key: key(city) + " " + d.date.toDateString() + " " + what, title: i18n("%1 %2 in %3", what, day(d), city.name),
+                    body: i18n("High %1°, low %2°, gusts %3 %4", d.high, d.low, d.gust, fahrenheit ? "mph" : "km/h") })
+            }
+        }
+        const first = cities[0], sky = first ? forecasts[key(first)] : null
+        if (sky && (today.getDay() === 4 || today.getDay() === 5)) {
+            const ends = sky.days.filter(d => d.date.getDay() === 6 || d.date.getDay() === 0).slice(0, 2)
+            if (ends.length === 2) said.push({ key: "weekend " + ends[0].date.toDateString(), title: i18n("This weekend in %1", first.name),
+                body: ends.map(d => Qt.locale().toString(d.date, "ddd") + " " + d.high + "° " + words(d.code)).join(" · ") })
+        }
+        return said
     }
     // WMO weather codes
     function words(c) {

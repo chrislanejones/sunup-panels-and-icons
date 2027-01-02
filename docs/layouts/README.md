@@ -65,8 +65,16 @@ Tab moves to the buttons and Enter presses them.
   System Settings, the button follows that schedule.
 - Airplane mode turns off Wi-Fi and Bluetooth, and remembers what was on.
 
+- The arrow on **Wi-Fi** and **Bluetooth** opens the list of networks or paired
+  devices. Click one to connect or disconnect.
 - **Speakers** and **Microphone** list what is plugged in. Click one to use it.
-  The microphone side also has mute and a level slider.
+  The microphone side also has mute and a level slider, and under the speakers
+  **Left** and **Right** play a test on that side.
+- The **bell** at the left of the taskbar opens what you missed, with the
+  weather for up to four towns underneath. **Weather updates** is off until you
+  turn it on. It then shows the weather every two hours, warns of rough weather
+  in the forecast, and on Thursday or Friday tells you about the weekend. These
+  are not official warnings.
 - **Notifications** picks the spot on the taskbar or KDE's pop-ups.
 
 ## Calendar

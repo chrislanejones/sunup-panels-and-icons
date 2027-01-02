@@ -145,7 +145,7 @@ FocusScope {
                                 PC3.Label { Layout.fillWidth: true; text: city.sky ? city.sky.temp + "° " + i18n("now") : i18n("Loading…"); elide: Text.ElideRight; color: Kirigami.Theme.disabledTextColor; font.pointSize: Kirigami.Theme.smallFont.pointSize }
                             }
                             Repeater {
-                                model: city.sky ? city.sky.days : []
+                                model: city.sky ? city.sky.days.slice(0, 3) : []
                                 ColumnLayout {
                                     id: day
                                     required property int index
@@ -172,14 +172,14 @@ FocusScope {
                 }
                 Repeater {
                     model: drawer.weather.matches
-                    Pill { required property var modelData; Layout.fillWidth: true; text: modelData.name + (modelData.where ? ", " + modelData.where : ""); onClicked: { drawer.weather.choose(modelData); town.text = "" } }
+                    Pill { required property var modelData; Layout.fillWidth: true; text: modelData.name + (modelData.where ? ", " + modelData.where : ""); onClicked: { town.text = ""; drawer.weather.choose(modelData) } }
                 }
                 PC3.Label { visible: drawer.weather.problem !== ""; Layout.fillWidth: true; wrapMode: Text.Wrap; text: drawer.weather.problem; color: Kirigami.Theme.negativeTextColor }
                 RowLayout {
                     visible: drawer.weather.on
-                    Pill { text: i18n("Show on taskbar"); on: Plasmoid.configuration.announce; Accessible.checkable: true; Accessible.checked: on; onClicked: Plasmoid.configuration.announce = !Plasmoid.configuration.announce }
+                    Pill { text: i18n("Weather updates"); on: Plasmoid.configuration.announce; Accessible.checkable: true; Accessible.checked: on; onClicked: Plasmoid.configuration.announce = !Plasmoid.configuration.announce }
                 }
-                PC3.Label { visible: drawer.weather.on; text: i18n("Weather data by Open-Meteo.com"); color: Kirigami.Theme.disabledTextColor; font.pointSize: Kirigami.Theme.smallFont.pointSize }
+                PC3.Label { visible: drawer.weather.on; text: i18n("Weather by Open-Meteo.com. Not official warnings."); color: Kirigami.Theme.disabledTextColor; font.pointSize: Kirigami.Theme.smallFont.pointSize }
             }
         }
     }

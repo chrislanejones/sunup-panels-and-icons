@@ -110,12 +110,16 @@ PlasmoidItem {
         property string view: "pinned"   // pinned, groups or all
         readonly property bool searching: search.text.trim() !== ""
         readonly property var found: runner.count > 0 ? runner.modelForRow(0) : null
-        Layout.preferredWidth: 640
-        Layout.minimumWidth: 640
-        Layout.maximumWidth: 640
-        Layout.preferredHeight: 640
-        Layout.minimumHeight: 640
-        Layout.maximumHeight: 640
+        // 640 square, or smaller when the screen is small or heavily scaled
+        readonly property int wide: Math.min(640, Screen.width - 24)
+        readonly property int tall: Math.max(420, Math.min(640, Screen.height - 80))
+        readonly property bool short_: tall < 600
+        Layout.preferredWidth: wide
+        Layout.minimumWidth: wide
+        Layout.maximumWidth: wide
+        Layout.preferredHeight: tall
+        Layout.minimumHeight: tall
+        Layout.maximumHeight: tall
         function launch(model, row) { if (model && row >= 0) { model.trigger(row, "", null); root.expanded = false } }
         Connections {
             target: root
@@ -141,8 +145,14 @@ PlasmoidItem {
                 border.color: Kirigami.Theme.focusColor
             }
             contentItem: Item {
-                Kirigami.Icon { id: pic; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 12 } width: 54; height: 54; source: cell.model.decoration; animated: false }
-                PC3.Label { anchors { top: pic.bottom; topMargin: 7; left: parent.left; right: parent.right; leftMargin: 6; rightMargin: 6 } text: cell.model.display || ""; textFormat: Text.PlainText; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
+                Kirigami.Icon {
+                    id: pic
+                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 9 }
+                    width: 50; height: 50; source: cell.model.decoration; animated: false
+                    scale: cell.down ? 0.94 : cell.hovered ? 1.07 : 1
+                    Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
+                }
+                PC3.Label { anchors { top: pic.bottom; topMargin: 4; left: parent.left; right: parent.right; leftMargin: 5; rightMargin: 5 } text: cell.model.display || ""; textFormat: Text.PlainText; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 0.92; elide: Text.ElideRight }
             }
             onClicked: full.launch(source, index)
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: { pinMenu.show(cell.model) } }
@@ -240,6 +250,8 @@ PlasmoidItem {
                 id: foundList
                 visible: full.searching
                 Layout.fillWidth: true
+                opacity: visible ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                 Layout.fillHeight: true
                 Layout.leftMargin: 12
                 Layout.rightMargin: 12
@@ -284,9 +296,11 @@ PlasmoidItem {
                 visible: !full.searching && full.view === "pinned"
                 Layout.fillWidth: true
                 Layout.leftMargin: 14
+                opacity: visible ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                 Layout.rightMargin: 14
                 // As tall as its rows. More than three rows scroll.
-                Layout.preferredHeight: cellHeight * Math.max(1, Math.min(3, Math.ceil(count / 6)))
+                Layout.preferredHeight: cellHeight * Math.max(1, Math.min(full.short_ ? 2 : 3, Math.ceil(count / 6)))
                 cellWidth: Math.floor((width - (count > 18 ? 16 : 0)) / 6)
                 cellHeight: 104
                 clip: true
@@ -301,6 +315,8 @@ PlasmoidItem {
             GridView {
                 id: allGrid
                 visible: !full.searching && full.view === "all"
+                opacity: visible ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.leftMargin: 14
@@ -321,6 +337,8 @@ PlasmoidItem {
             FocusScope {
                 id: groupList
                 visible: !full.searching && full.view === "groups"
+                opacity: visible ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.leftMargin: 14
@@ -425,12 +443,12 @@ PlasmoidItem {
             Title { visible: recentBox.visible; text: i18n("Recent"); Layout.leftMargin: 20; Layout.topMargin: 10; Layout.bottomMargin: 4 }
             GridLayout {
                 id: recentBox
-                visible: !full.searching && full.view === "pinned" && recents.count > 0
+                visible: !full.searching && full.view === "pinned" && recents.count > 0 && full.tall >= 560
                 Layout.fillWidth: true
                 Layout.leftMargin: 14
                 Layout.rightMargin: 14
                 // fewer rows of pinned apps leave room for more recent files
-                readonly property int most: pins.count > 12 ? 2 : pins.count > 6 ? 6 : 10
+                readonly property int most: full.short_ || pins.count > 12 ? 2 : pins.count > 6 ? 6 : 10
                 columns: 2
                 columnSpacing: 4
                 rowSpacing: 0

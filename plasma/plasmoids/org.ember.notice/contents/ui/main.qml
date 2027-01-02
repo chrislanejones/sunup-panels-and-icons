@@ -5,6 +5,7 @@ import org.kde.notificationmanager as NM
 import org.kde.plasma.components as PC3
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as P5
 
 // The left end of the taskbar. A bell opens the drawer. When a notification
 // arrives it shows beside the bell for as long as its popup would have stayed.
@@ -49,13 +50,29 @@ PlasmoidItem {
 
     Weather {
         id: weather
-        onArrived: if (root.greet) { root.greet = false; root.tellWeather() }
+        onArrived: { if (root.greet) { root.greet = false; root.tellWeather() } warn.restart() }
     }
     property bool greet: false   // show it once, right after it is asked for
     readonly property bool announce: Plasmoid.configuration.announce
     onAnnounceChanged: if (announce) { greet = true; weather.refresh() }
-    Timer { running: root.announce && weather.on; interval: 3 * 3600000; repeat: true; onTriggered: { root.greet = true; weather.refresh() } }
+    Timer { running: root.announce && weather.on; interval: 2 * 3600000; repeat: true; onTriggered: { root.greet = true; weather.refresh() } }
     property bool isWeather: false
+    // heads-ups are real notifications, so they stay in the drawer and follow
+    // do not disturb. Waits a moment for every town to report.
+    Timer { id: warn; interval: 4000; onTriggered: root.giveHeadsUps() }
+    P5.DataSource { id: send; engine: "executable"; onNewData: source => disconnectSource(source) }
+    function quoted(x) { return "'" + String(x).replace(/'/g, "'\\''") + "'" }
+    function giveHeadsUps() {
+        if (!announce) return
+        let said = []
+        try { said = JSON.parse(Plasmoid.configuration.said || "[]") } catch (e) {}
+        for (const h of weather.headsUps(new Date())) {
+            if (said.includes(h.key)) continue
+            said.push(h.key)
+            send.connectSource("notify-send -a Weather -i weather-many-clouds -- " + quoted(h.title) + " " + quoted(h.body))
+        }
+        Plasmoid.configuration.said = JSON.stringify(said.slice(-60))
+    }
     property int turn: 0
     // never over a notification, and not in do not disturb
     function tellWeather() {

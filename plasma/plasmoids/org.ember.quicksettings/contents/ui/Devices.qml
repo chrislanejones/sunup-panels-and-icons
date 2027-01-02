@@ -6,6 +6,7 @@ import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import org.kde.plasma.private.volume
+import org.kde.plasma.plasma5support as P5
 
 Rectangle {
     id: card
@@ -16,6 +17,10 @@ Rectangle {
     implicitHeight: body.implicitHeight + 8
     radius: 12
     color: Qt.alpha(Kirigami.Theme.textColor, 0.06)
+
+    // say "left" or "right" out of that side only, on the chosen speaker
+    P5.DataSource { id: player; engine: "executable"; onNewData: source => disconnectSource(source) }
+    function test(side) { player.connectSource("paplay --channel-map=front-" + side + " /usr/share/sounds/alsa/Front_" + (side === "left" ? "Left" : "Right") + ".wav") }
 
     PulseObjectFilterModel { id: outputs; filterOutInactiveDevices: true; filterVirtualDevices: true; sourceModel: SinkModel {} }
     PulseObjectFilterModel { id: inputs; filterOutInactiveDevices: true; filterVirtualDevices: true; sourceModel: SourceModel {} }
@@ -91,6 +96,14 @@ Rectangle {
             }
         }
         PC3.Label { visible: list.count === 0; Layout.fillWidth: true; Layout.margins: 8; text: card.mic ? i18n("No microphone plugged in") : i18n("Nothing to play sound on"); color: Kirigami.Theme.disabledTextColor }
+        RowLayout {
+            visible: !card.mic && list.count > 0
+            Layout.fillWidth: true
+            spacing: 3
+            PC3.Label { Layout.leftMargin: 10; Layout.fillWidth: true; Layout.preferredWidth: 1; text: i18n("Test"); color: Kirigami.Theme.disabledTextColor }
+            Choice { Layout.preferredWidth: 96; centred: true; text: i18n("Left"); Accessible.role: Accessible.Button; Accessible.name: i18n("Test the left speaker"); onClicked: card.test("left") }
+            Choice { Layout.preferredWidth: 96; centred: true; text: i18n("Right"); Accessible.role: Accessible.Button; Accessible.name: i18n("Test the right speaker"); onClicked: card.test("right") }
+        }
         // how loud the microphone is picked up
         RowLayout {
             visible: card.mic && !!card.current && list.count > 0

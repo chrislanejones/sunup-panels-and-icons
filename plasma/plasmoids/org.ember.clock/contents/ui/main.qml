@@ -13,11 +13,11 @@ PlasmoidItem {
     property string months: "one"   // one, last, next or three
     property date now: new Date()
     readonly property string time: Qt.formatTime(now, Qt.locale().timeFormat(Locale.ShortFormat).replace(/[:.]ss/, "").replace(/\s*t+$/, ""))
-    readonly property string shortDay: Qt.formatDate(now, "M/d/yy")
+    readonly property string shortDay: Qt.formatDate(now, Qt.locale().dateFormat(Locale.ShortFormat))
     readonly property string fullDay: Qt.locale().toString(now, "ddd") + " " + shortDay
     Plasmoid.icon: "preferences-system-time"
     toolTipMainText: time
-    toolTipSubText: Qt.locale().toString(now, Locale.LongFormat).length ? Qt.locale().toString(now, "dddd, MMMM d, yyyy") : ""
+    toolTipSubText: now.toLocaleDateString(Qt.locale(), Locale.LongFormat)
     preferredRepresentation: compactRepresentation
 
     // Wakes up right as the minute changes, and every 10 seconds in case the laptop slept.
@@ -42,7 +42,9 @@ PlasmoidItem {
         readonly property int smallPx: Math.max(9, Math.min(17, Math.round(room * 0.30)))
         // no weekday when the time is short, so nothing gets stretched thin
         readonly property string day: fullSize.advanceWidth > timeSize.advanceWidth * 1.12 ? root.shortDay : root.fullDay
-        readonly property real wide: Math.ceil(Math.max(timeSize.advanceWidth, daySize.advanceWidth))
+        // a very thin taskbar only has room for the time
+        readonly property bool dated: room >= 28
+        readonly property real wide: Math.ceil(Math.max(timeSize.advanceWidth, dated ? daySize.advanceWidth : 0))
         Layout.minimumWidth: upright ? -1 : wide + 12
         Layout.maximumWidth: upright ? Infinity : wide + 12
         Layout.minimumHeight: upright ? room + 12 : -1
@@ -71,7 +73,7 @@ PlasmoidItem {
         Column {
             anchors.centerIn: parent
             Words { id: big; text: root.time; natural: timeSize.advanceWidth; font.pixelSize: spot.bigPx; font.weight: Font.DemiBold; lineHeight: Math.round(font.pixelSize * 1.14); height: lineHeight }
-            Words { id: small; text: spot.day; natural: daySize.advanceWidth; font.pixelSize: spot.smallPx; font.weight: Font.Medium; opacity: 0.72; lineHeight: Math.round(font.pixelSize * 1.14); height: lineHeight }
+            Words { id: small; visible: spot.dated; text: spot.day; natural: daySize.advanceWidth; font.pixelSize: spot.smallPx; font.weight: Font.Medium; opacity: 0.72; lineHeight: Math.round(font.pixelSize * 1.14); height: lineHeight }
         }
     }
 
