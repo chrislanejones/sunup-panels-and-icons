@@ -67,6 +67,11 @@ for (var i = 0; i < all.length; i++) {
         }
         start.writeConfig("centered", true);
     }
+    // The notification slot, at the far left. Also once.
+    if (String(start.readConfig("noticeAdded", false)) !== "true") {
+        if (!by["org.ember.notice"]) order.unshift(String(all[i].addWidget("org.ember.notice").id));
+        start.writeConfig("noticeAdded", true);
+    }
     all[i].currentConfigGroup = ["Ember"];
     all[i].writeConfig("order", order.join(";"));
 }

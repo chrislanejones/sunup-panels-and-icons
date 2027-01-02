@@ -50,6 +50,7 @@ p.alignment = "center";
 p.floating = false;
 p.hiding = "none";
 p.lengthMode = "fill";
+p.addWidget("org.ember.notice");
 p.addWidget("org.kde.plasma.panelspacer");
 var start = p.addWidget("org.ember.launcher");
 start.currentConfigGroup = ["General"];

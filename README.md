@@ -69,6 +69,7 @@ on the computer but are switched off.
 | Ember Quick Settings | Wi-Fi, Bluetooth, night light, do not disturb, airplane mode, power saver, sound, brightness, media |
 | Battery ring | A yellow ring around the exact percent. Becomes a battery with a lightning bolt while plugged in. Red at 15% and under. Click it for time left. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
+| Notification slot | New notifications show at the left end of the taskbar, with an X to dismiss, instead of popping up. Urgent ones still pop up. |
 | Clock | Bold time over the date, both the same width. Click it for a calendar that matches Quick Settings. |
 | Show desktop button | Hides your windows, and brings them back. Not on the taskbar unless you add it. |
 | Volume, mic and brightness pop-ups | A small pill with an amber bar |

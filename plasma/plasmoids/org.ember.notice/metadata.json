@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [{ "Name": "Chris Lane Jones" }],
+    "Category": "System Information",
+    "Description": "New notifications appear in the taskbar instead of popping up",
+    "EnabledByDefault": true,
+    "Icon": "preferences-desktop-notification",
+    "Id": "org.ember.notice",
+    "License": "GPL-3.0-or-later",
+    "Name": "Ember Notification Slot",
+    "Version": "1.0"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

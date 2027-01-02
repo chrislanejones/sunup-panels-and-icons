@@ -101,8 +101,9 @@ Press Meta+P (the Windows key and P), or plug in a monitor.
 
 ![Monitor picker, light](../images/monitor-picker-light.jpg)
 
-Press Meta+P again or use the arrow keys to move, Enter to choose, 1 to 6 to jump
-straight to one, and Esc to cancel.
+Press Meta+P again or use the arrow keys to move, Enter to choose, 1 to 5 to jump
+straight to one, and Esc to cancel. Tab moves to Display settings and Cancel, the
+two buttons under the choices.
 
 If the picker ever stops opening after a big KDE update, delete
 `~/.config/systemd/user/plasma-kscreen-osd.service.d/ember.conf`, then log out
