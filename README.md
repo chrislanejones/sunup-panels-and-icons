@@ -32,6 +32,12 @@ Quick Settings uses the usual KDE parts for Wi-Fi, Bluetooth and sound
 (`plasma-nm`, `bluedevil`, `plasma-pa`). The speaker **Test** button needs the
 sounds in `alsa-utils`. A full Plasma desktop normally has all of these.
 
+**Tested on KDE Plasma 6.8.4.** Your widgets are ordinary Plasma widgets, but a
+few extras restyle parts of KDE that it offers no setting for: the tray box and
+its 3x3 button, taskbar notifications in place of pop-ups, and the monitor
+picker. A Plasma update can undo these. You would most likely get KDE's plain
+look back for that part, though this has not been tested on a newer version.
+
 The installer saves your current look first, so you can [go back](#go-back).
 
 - Light mode: `./install.sh --light`

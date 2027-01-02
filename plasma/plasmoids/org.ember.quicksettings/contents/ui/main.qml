@@ -149,7 +149,7 @@ PlasmoidItem {
                 visible: root.page !== ""
                 spacing: 6
                 RoundButton { glyph: "go-previous-symbolic"; tip: i18n("Back"); onClicked: root.page = "" }
-                PC3.Label { Layout.fillWidth: true; text: ({ wifi: i18n("Wi-Fi"), bt: i18n("Bluetooth"), spk: i18n("Speaker"), mic: i18n("Microphone"), night: i18n("Night light"), keys: i18n("Keyboard") })[root.page] || ""; font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
+                PC3.Label { Layout.fillWidth: true; text: ({ wifi: i18n("Wi-Fi"), bt: i18n("Bluetooth"), spk: i18n("Speaker"), mic: i18n("Microphone"), night: i18n("Night light"), keys: i18n("Keyboard"), phone: i18n("KDE Connect"), cast: i18n("Cast screen") })[root.page] || ""; font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
                 PC3.Switch {
                     visible: ["wifi", "bt", "night"].includes(root.page)
                     readonly property string what: root.page === "bt" || root.page === "night" ? root.page : "wifi"
@@ -157,14 +157,14 @@ PlasmoidItem {
                     checked: root.s(what) === "on"
                     onToggled: root.toggle(what)
                 }
-                RoundButton { glyph: "settings-configure"; tip: i18n("More settings"); onClicked: root.open("systemsettings " + ({ wifi: "kcm_networkmanagement", bt: "kcm_bluetooth", spk: "kcm_pulseaudio", mic: "kcm_pulseaudio", night: "kcm_nightlight", keys: "kcm_keyboard" })[root.page]) }
+                RoundButton { glyph: "settings-configure"; tip: i18n("More settings"); onClicked: root.open("systemsettings " + ({ wifi: "kcm_networkmanagement", bt: "kcm_bluetooth", spk: "kcm_pulseaudio", mic: "kcm_pulseaudio", night: "kcm_nightlight", keys: "kcm_keyboard", phone: "kcm_kdeconnect", cast: "kcm_kscreen" })[root.page]) }
             }
             Loader {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: root.page !== ""
                 active: root.page !== ""
-                source: ({ wifi: "Wifi.qml", bt: "Bluetooth.qml", spk: "SpeakerPage.qml", mic: "MicPage.qml", night: "NightPage.qml", keys: "KeyboardPage.qml" })[root.page] || ""
+                source: ({ wifi: "Wifi.qml", bt: "Bluetooth.qml", spk: "SpeakerPage.qml", mic: "MicPage.qml", night: "NightPage.qml", keys: "KeyboardPage.qml", phone: "ConnectPage.qml", cast: "CastPage.qml" })[root.page] || ""
                 onLoaded: {
                     if (item.changed !== undefined) item.changed.connect(() => again.restart())
                     if (item.settings !== undefined) item.settings.connect(() => root.open("systemsettings kcm_networkmanagement"))
@@ -184,6 +184,8 @@ PlasmoidItem {
                 Tile { glyph: "ember-notifications-disabled"; label: i18n("Do not disturb"); state_: root.quiet ? "on" : "off"; onClicked: root.toggleQuiet() }
                 Tile { glyph: "ember-network-flightmode-on"; label: i18n("Airplane mode"); state_: root.s("air"); onClicked: root.toggle("air") }
                 Tile { glyph: "ember-battery-profile-powersave"; label: i18n("Power saver"); state_: root.s("saver"); onClicked: root.toggle("saver") }
+                Loader { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 62; source: "ConnectTile.qml"; onLoaded: { item.live = Qt.binding(() => root.expanded); item.openMore.connect(() => root.page = "phone") } }
+                Loader { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 62; source: "CastTile.qml"; onLoaded: { item.launch.connect(() => root.open("gnome-network-displays")); item.missing.connect(() => root.page = "cast") } }
                 // the coffee cup, across both columns
                 Loader { Layout.columnSpan: 2; Layout.fillWidth: true; Layout.preferredHeight: 62; visible: status === Loader.Ready; source: "AwakeTile.qml" }
             }

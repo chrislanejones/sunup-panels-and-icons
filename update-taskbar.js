@@ -8,11 +8,12 @@ var tucked = ["volume", "networkmanagement", "bluetooth", "battery", "brightness
     "keyboardlayout", "keyboardindicator", "mediacontroller", "printmanager", "manage-inputmethod", "cameraindicator", "vault", "weather",
     "trash", "diskquota", "addons.katesessions", "nightcolorcontrol", "webbrowser"].map(function (x) { return "org.kde.plasma." + x; })
     .concat(["org.kde.kscreen", "org.kde.kdeconnect", "org.kde.merkuro.contact", "cachy-update", "arch-update", "tray-icon tray app"], running);
-// These have a better home: Bluetooth, Display, brightness and night light are in
-// Quick Settings, Trash is
-// in every file window, and disk quota and the weather report are not needed (the
-// weather is in the drawer). Removed once; add one back and it stays.
-var gone = ["org.kde.plasma.trash", "org.kde.plasma.diskquota", "org.kde.plasma.weather", "org.kde.plasma.bluetooth", "org.kde.kscreen", "org.kde.plasma.brightness"];
+// Not needed on this taskbar: Trash is in every file window, and disk quota and
+// KDE's weather report are extras (the weather is in the bell's sidebar). The
+// system controls stay in the tray, where people expect to find them.
+var gone = ["org.kde.plasma.trash", "org.kde.plasma.diskquota", "org.kde.plasma.weather"];
+// An earlier version took these out too; they go back.
+var back = ["org.kde.plasma.bluetooth", "org.kde.kscreen", "org.kde.plasma.brightness"];
 function emberTray(tray) {
     var where = [tray];
     tray.currentConfigGroup = [];
@@ -31,12 +32,15 @@ function emberTray(tray) {
             where[h].writeConfig("shownItems", []);
             where[h].writeConfig("emberTucked", true);
         }
-        if (String(where[h].readConfig("emberTrimmed", "")) !== "2") {
-            where[h].writeConfig("extraItems", list(h, "extraItems").filter(function (x) { return gone.indexOf(x) < 0; }));
+        var trimmed = String(where[h].readConfig("emberTrimmed", ""));
+        if (trimmed !== "3") {
+            var extra = list(h, "extraItems").filter(function (x) { return gone.indexOf(x) < 0; });
+            if (trimmed !== "") back.forEach(function (x) { if (extra.indexOf(x) < 0) extra.push(x); });
+            where[h].writeConfig("extraItems", extra);
             var known = list(h, "knownItems");
             gone.forEach(function (x) { if (known.indexOf(x) < 0) known.push(x); });
             where[h].writeConfig("knownItems", known);
-            where[h].writeConfig("emberTrimmed", "2");
+            where[h].writeConfig("emberTrimmed", "3");
         }
         where[h].reloadConfig();
     }

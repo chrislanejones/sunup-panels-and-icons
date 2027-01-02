@@ -81,10 +81,12 @@ Tab moves to the buttons and Enter presses them.
 - **Night light** has an arrow for warmth and for when it runs.
 - With two or more keyboard layouts, a flag shows at the top of Quick Settings.
   Press it to switch.
+- **KDE Connect** lists your phone and other computers, to pair or ring them.
+- **Cast screen** casts to a TV with Miracast. It needs GNOME Network Displays.
 - **Keep awake**, the coffee cup, stops the computer sleeping.
-- The 3×3 button opens the other status icons as tiles, three to a row. Trash,
-  disk quota, weather report, Bluetooth, display configuration, brightness, audio volume, networks, the microphone-in-use icon, keyboard layout, clipboard, power and battery, and notifications
-  are left out. **Do not disturb** is also at the bottom of the bell's sidebar.
+- The 3×3 button opens the other status icons as tiles, three to a row,
+  including KDE's own network, sound and power panels. Only Trash, disk quota
+  and the weather report are left out.
 - **Notifications** picks the spot on the taskbar or KDE's pop-ups.
 
 ## Calendar
