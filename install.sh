@@ -59,6 +59,8 @@ if [ $taskbar = 1 ]; then
   say "Setting up the taskbar"
   if grep -q '^plugin=org.ember.launcher$' "$conf/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
     if busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat update-taskbar.js)" >/dev/null; then
+      sleep 4
+      busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat order-taskbar.js)" >/dev/null
       sleep 12; echo "Your Ember taskbar is up to date."
     else echo "Could not update your Ember taskbar. Run ./install.sh again after you log back in."; fi
   elif busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat panel.js)" >/dev/null; then
@@ -69,7 +71,7 @@ if [ $taskbar = 1 ]; then
       sleep 1; printf .
       if grep -q '^plugin=org.ember.launcher$' "$rc" && grep -q '^plugin=org.ember.quicksettings$' "$rc" && grep -q '^plugin=org.ember.battery$' "$rc" &&
          grep -q '^plugin=org.kde.plasma.systemtray$' "$rc" &&
-         grep -q '^plugin=org.ember.showdesktop$' "$rc"; then ok=1; break; fi
+         grep -q '^plugin=org.ember.clock$' "$rc"; then ok=1; break; fi
     done; echo
     sleep 5
     if [ $ok = 1 ]; then echo "Done. Your pinned apps came along."

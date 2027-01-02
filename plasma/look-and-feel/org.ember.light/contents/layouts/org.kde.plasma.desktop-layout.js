@@ -1,4 +1,4 @@
-// Ember taskbar: start button left, apps centered, tray and clock right.
+// Ember taskbar: start button and apps centered, tray and clock right.
 // The ring replaces KDE's battery icon, which moves behind the tray's arrow.
 // Tray icons grow with the taskbar, so they match the buttons beside them.
 function emberTray(tray) {
@@ -38,8 +38,10 @@ p.alignment = "center";
 p.floating = false;
 p.hiding = "none";
 p.lengthMode = "fill";
-p.addWidget("org.ember.launcher");
 p.addWidget("org.kde.plasma.panelspacer");
+var start = p.addWidget("org.ember.launcher");
+start.currentConfigGroup = ["General"];
+start.writeConfig("centered", true);
 var tasks = p.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 if (pinned.length) tasks.writeConfig("launchers", pinned);
@@ -50,13 +52,7 @@ var tray = p.addWidget("org.kde.plasma.systemtray");
 emberTray(tray);
 p.addWidget("org.ember.quicksettings");
 p.addWidget("org.ember.battery");
-var clock = p.addWidget("org.kde.plasma.digitalclock");
-clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("showDate", true);
-clock.writeConfig("dateDisplayFormat", 2);
-clock.writeConfig("dateFormat", "custom");
-clock.writeConfig("customDateFormat", "M/d/yy");
-p.addWidget("org.ember.showdesktop");
+p.addWidget("org.ember.clock");
 // Only replace the taskbar on this screen. One on another monitor stays.
 for (var n = 0; n < wasThere.length; n++) { if (wasThere[n].screen === p.screen) wasThere[n].remove(); }
 

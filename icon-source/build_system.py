@@ -169,8 +169,11 @@ LEAF = poly((4.5, 17.5), (3.6, 11), (7, 6), (12, 4), (19, 3.3), (18.5, 10), (16.
 LEAF = u(LEAF, line((3.2, 18.8), (5, 17), w=1.8) - box(5.2, 0, 22, 22))
 GAUGE = lambda a: u(arc(11, 12.5, 7.5, 150, 390), line((11, 12.5), (11 + 4.6 * math.cos(math.radians(a)), 12.5 + 4.6 * math.sin(math.radians(a)))), disc(11, 12.5, 1.7))
 # settings, camera, windows
-_knob = lambda x, y: ring(x, y, 2.3, 1.9)
-SLIDERS = u(line((3, 7), (19, 7)) - disc(14, 7, 3.2), _knob(14, 7), line((3, 15), (19, 15)) - disc(8, 15, 3.2), _knob(8, 15))
+_tooth = poly((9.3, 1.6), (12.7, 1.6), (13.6, 6), (8.4, 6), r=.5)
+GEAR = u(disc(11, 11, 7), *[turn(_tooth, 45 * i) for i in range(8)]).buffer(-.35).buffer(.35, quad_segs=Q) - disc(11, 11, 3.1)
+DISPLAY = u(frame(1.8, 3, 20.2, 15.6, 2.6), box(9.6, 15, 12.4, 18.6), box(6.4, 17.6, 15.6, 19.5, .9))
+USB = u(box(5, 8.4, 17, 20.6, 2.8) - box(8.2, 12.4, 13.8, 14.2, .8), frame(6.9, 1.6, 15.1, 10, 1.3) - box(5, 8.4, 17, 11))
+SWITCHES = u(box(2, 3, 20, 10, 3.5) - disc(16.5, 6.5, 2.1), frame(2, 12, 20, 19, 3.5, 1.7), disc(5.6, 15.5, 1.7))
 _cam = u(box(2, 5.5, 20, 19, 2.8), poly((6.3, 7), (8, 3), (14, 3), (15.7, 7), r=.8))
 CAMERA = u(_cam - _cam.buffer(-1.9), ring(11, 12, 2.9, 1.9))
 VIDEO = u(box(2, 5, 14, 17, 2.8), poly((15, 10), (20, 6), (20, 16), (15, 12), r=.8))
@@ -186,6 +189,21 @@ PIN = turn(u(poly((7, 2), (15, 2), (15, 4), (14, 5), (14.3, 9.5), (17, 12), (17,
 CORNERS = u(*[turn(line((4, 8), (4, 4), (8, 4)), 90 * i) for i in range(4)])
 CORNERS_IN = u(*[turn(line((8, 4), (8, 8), (4, 8)), 90 * i) for i in range(4)])
 DESKTOP = u(frame(2, 2, 20, 16, 2.8), line((8, 19), (14, 19)), (disc(11, 12.3, 3.9) & box(0, 0, 22, 12.3)).buffer(-.3).buffer(.3), line((11, 15), (11, 19)))
+# clipboard, and app categories in the start menu
+CLIPBOARD = u(frame(4, 4, 18, 19, 2.8) - box(6.6, 0, 15.4, 7.6), box(7.9, 2.8, 14.1, 6.5, 1.3), line((8, 11), (14, 11), w=1.8), line((8, 14.7), (12, 14.7), w=1.8))
+CYCLE = u(*[turn(u(arc(11, 11, 6.8, 195, 322), poly((17.9, 2.6), (19.2, 9.6), (12.4, 8.3), r=.6)), a) for a in (0, 180)])
+CODE = u(line((6.8, 6), (2.5, 11), (6.8, 16)), line((15.2, 6), (19.5, 11), (15.2, 16)), line((12.6, 4), (9.4, 18), w=1.8))
+SCHOOL = u(poly((11, 3.5), (21, 8.3), (11, 13.1), (1, 8.3), r=.6), (poly((5, 11.5), (11, 14.5), (17, 11.5), (17, 16), (11, 19), (5, 16), r=.8)), line((19.3, 9), (19.3, 14.5), w=1.6))
+_pad = u(box(2, 6, 20, 17, 5.2))
+GAMEPAD = _pad - u(line((5, 11.5), (9, 11.5), w=1.7), line((7, 9.5), (7, 13.5), w=1.7), disc(13.4, 13, 1.2), disc(16.2, 10.2, 1.2))
+PALETTE = (disc(11, 11, 8.6) - u(disc(16.5, 16.8, 3.6), box(16.5, 14.5, 22, 22))).buffer(-.6).buffer(.6, quad_segs=Q) - u(disc(6.6, 11.6, 1.5), disc(8.8, 7.2, 1.5), disc(13.5, 6.8, 1.5), disc(16.2, 10.6, 1.4))
+FILM = u(frame(2, 4, 20, 18, 3), poly((9, 7.5), (14.7, 11), (9, 14.5), r=.5))
+PAGE = u(frame(4, 2, 18, 20, 3), line((8, 7.5), (14, 7.5), w=1.8), line((8, 11), (14, 11), w=1.8), line((8, 14.5), (11.5, 14.5), w=1.8))
+FLASK = u(line((8, 3), (14, 3)), line((9, 3), (9, 8.5), (3.8, 17.2), (5, 19), (17, 19), (18.2, 17.2), (13, 8.5), (13, 3)), poly((7, 13.3), (15, 13.3), (18, 18.5), (4, 18.5), r=.4))
+CHIP = u(frame(5, 5, 17, 17, 2.4), box(9, 9, 13, 13, .8), *[turn(line((x, 2.4), (x, 5), w=1.7), 90 * i) for i in range(4) for x in (8.6, 13.4)])
+WRENCH = turn(u((disc(11, 5.8, 4.8) - box(9.2, 0, 12.8, 6)), line((11, 9), (11, 18.3), w=3.4)), 45)
+TILES = u(box(3, 3, 10, 10, 2), box(12, 3, 19, 10, 2), box(3, 12, 10, 19, 2), box(12, 12, 19, 19, 2))
+HELP = u(ring(11, 11, 8), arc(11, 8.8, 2.5, 180, 400, 1.8), line((12.9, 10.4), (11, 12.3), w=1.8), disc(11, 15.2, 1.2))
 # media
 PLAY = poly((5.5, 2.5), (19, 11), (5.5, 19.5), r=1.3)
 PAUSE = u(box(5, 4, 9.5, 18, 1.5), box(12.5, 4, 17, 18, 1.5))
@@ -292,6 +310,19 @@ def names():
     add(PHONES, "audio-headphones")
     add(HEADSET, "audio-headset")
     add(SPEAKER_BOX, "audio-speakers", "audio-card")
+    add(CLIPBOARD, "klipper", "edit-paste")
+    # app categories in the start menu. Own names, because applications-* are colored app icons
+    for shape, *kinds in ((CODE, "development"), (SCHOOL, "education"), (GAMEPAD, "games"), (PALETTE, "graphics"), (GLOBE, "internet", "network"),
+                          (FILM, "multimedia"), (PAGE, "office"), (FLASK, "science", "education-science", "engineering"), (CHIP, "system"),
+                          (WRENCH, "utilities", "accessories"), (TILES, "other", "all"), (HELP, "help")):
+        for kind in kinds:
+            ICONS[f"ember-category-{kind}"] = Icon(shape)
+    # CachyOS and Arch updater in the tray
+    for app in ("cachy-update", "arch-update"):
+        for style in ("blue", "light", "dark"):
+            ICONS[f"{app}-{style}"] = Icon(CYCLE)
+            for cb in ("", "-cb"):
+                ICONS[f"{app}_updates-available-{style}{cb}"] = Icon(CYCLE).badge(disc(17, 17, 3.6), "NeutralText")
     # battery
     for pct in range(0, 101, 10):
         for ch in (False, True):
@@ -331,8 +362,12 @@ def names():
     add(USERS, "system-users")
     add(SAVE, "system-save-session")
     # settings, camera, windows, desktop
-    add(SLIDERS, "configure", "settings-configure")
-    ICONS["preferences-system-symbolic"] = ICONS["preferences-other-symbolic"] = Icon(SLIDERS)
+    add(GEAR, "configure", "settings-configure")
+    add(USB, "device-notifier")
+    add(DISPLAY, "preferences-desktop-display-randr")
+    ICONS["preferences-desktop-display-symbolic"] = Icon(DISPLAY)
+    ICONS["ember-quick-settings-symbolic"] = Icon(SWITCHES)
+    ICONS["preferences-system-symbolic"] = ICONS["preferences-other-symbolic"] = Icon(GEAR)
     add(CAMERA, "camera-photo")
     add(VIDEO, "camera-on", "camera-ready", "camera-video", "camera-web")
     add(slashed(VIDEO), "camera-off")
@@ -354,6 +389,11 @@ def names():
     double = u(line((5.5, 10.5), (11, 5), (16.5, 10.5)), line((5.5, 17), (11, 11.5), (16.5, 17)))
     for deg, arrow, go in ((0, "up", "up"), (90, "right", "next"), (180, "down", "down"), (270, "left", "previous")):
         add(turn(CHEVRON, deg), f"arrow-{arrow}", f"go-{go}", rtl=deg in (90, 270))
+        # the tray's "more icons" button asks for the plain arrow-up and arrow-down: put those on a tile
+        if arrow in ("up", "down"):
+            small = affinity.scale(turn(CHEVRON, deg), .72, .72, origin=(11, 11))
+            tile = box(2.5, 2.5, 19.5, 19.5, 5)
+            ICONS[f"arrow-{arrow}"] = Icon((tile - small, .26, "Text"), small)
         add(turn(double, deg), f"arrow-{arrow}-double")
     # media
     add(PLAY, "media-playback-start", "media-playback-playing")

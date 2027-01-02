@@ -6,23 +6,40 @@ These pictures are from KDE Plasma 6.6 with sample Wi-Fi, battery and sound valu
 
 ## Taskbar
 
-Start button on the left, apps in the middle, tray and clock on the right. The
-icons near the clock stay about the same size as each other at any taskbar
-height. The battery ring is a little bigger so its number is readable, and it
-turns into a regular battery on a taskbar under 40 pixels.
+Start button and apps in the middle, tray and clock on the right. The icons near
+the clock stay about the same size as each other at any taskbar height. The battery
+ring is a little bigger so its number is readable. The arrow on a tile opens the
+rest of the tray icons.
 
 ![The icons near the clock on taskbars 32, 40, 48 and 64 pixels tall](../images/taskbar-heights.png)
 
 To change the height, right-click the taskbar and choose **Show Panel Configuration**.
+There you can also drag the start button to the left. Updates leave it where you put it.
+
+**The clock** shows the time over the date. Click it for a calendar. It has no extra
+time zones or calendar events. If you need those, right-click it, choose **Show
+Alternatives**, and pick KDE's Digital Clock. Updates keep that too.
+
+**Show desktop** is not on the taskbar. Meta+D (the Windows key and D) does the same.
+To get the button back, right-click the taskbar, choose **Add or Manage Widgets**,
+and add **Ember Show Desktop**.
 
 ## Start menu
 
-Search, pinned apps, recent files and power buttons. Right-click an app to pin or
-unpin it.
+- **Pinned** is what you see first. Right-click an app to pin or unpin it.
+- **Categories** lists your apps by kind, A to Z. Click a kind on the left to jump to it.
+- **All apps** shows every app as a grid, A to Z.
+- **Recent** sits right under your pinned apps. **Clear recent** empties it.
+
+Tab moves to the buttons and Enter presses them.
 
 | Dark | Light |
 |---|---|
 | ![Start menu, dark](../images/start-menu-dark.jpg) | ![Start menu, light](../images/start-menu-light.jpg) |
+
+| Categories | All apps |
+|---|---|
+| ![Apps by category](../images/start-menu-categories.jpg) | ![All apps](../images/start-menu-all-apps.jpg) |
 
 ## Quick Settings
 

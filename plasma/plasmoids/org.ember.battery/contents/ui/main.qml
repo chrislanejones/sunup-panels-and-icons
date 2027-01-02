@@ -55,10 +55,10 @@ PlasmoidItem {
         id: spot
         readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         readonly property real room: (upright ? width : height) - 4
-        // Under 28 the number is too small to read, so show the regular battery.
-        readonly property bool ring: root.inUse && room >= 28
+        // Under 24 the number is too small to read, so show the regular battery.
+        readonly property bool ring: root.inUse && room >= 24
         // A little bigger than the icons beside it, because of the number inside.
-        readonly property real dial: Math.round(Math.min(room, Math.max(30, room * 0.8)))
+        readonly property real dial: Math.round(Math.min(room, Math.max(25, room * 0.62)))
         readonly property real along: ring ? dial + 4 : cell.width + 8
         Layout.minimumWidth: upright ? -1 : along
         Layout.maximumWidth: upright ? Infinity : along

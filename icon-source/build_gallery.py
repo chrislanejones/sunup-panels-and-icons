@@ -63,7 +63,7 @@ SYSTEM = [
     ("Lock", "system-lock-screen"), ("Log out", "system-log-out"), ("Switch user", "system-switch-user"), ("Settings", "configure"),
     ("Screenshot", "camera-photo"), ("Camera", "camera-on"), ("Show desktop", "user-desktop-symbolic"), ("Full screen", "view-fullscreen"),
     ("Minimize", "window-minimize"), ("Maximize", "window-maximize"), ("Restore", "window-restore"), ("Close", "window-close"),
-    ("Pin", "window-pin"), ("Tray arrow", "arrow-up"), ("Play", "media-playback-start"), ("Next", "media-skip-forward"),
+    ("Clipboard", "klipper"), ("Tray arrow", "arrow-up"), ("Play", "media-playback-start"), ("Next", "media-skip-forward"),
 ]
 
 

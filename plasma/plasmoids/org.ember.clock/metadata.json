@@ -1,0 +1,22 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Chris Lane Jones"
+      }
+    ],
+    "Category": "Date and Time",
+    "Description": "Time and date, lined up, with a calendar",
+    "EnabledByDefault": true,
+    "Icon": "preferences-system-time",
+    "Id": "org.ember.clock",
+    "License": "GPL-3.0-or-later",
+    "Name": "Ember Clock",
+    "Version": "1.0"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": [
+    "org.kde.plasma.time"
+  ]
+}

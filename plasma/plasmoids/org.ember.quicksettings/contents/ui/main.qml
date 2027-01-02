@@ -23,7 +23,7 @@ PlasmoidItem {
     function toggle(what) { set(what, s(what) === "on" ? "off" : "on") }
     function open(cmd) { root.expanded = false; sh(cmd) }
 
-    Plasmoid.icon: "configure"
+    Plasmoid.icon: "ember-quick-settings-symbolic"
     toolTipMainText: i18n("Quick settings")
     toolTipSubText: s("battery") === "none" ? i18n("Wi-Fi, sound, brightness and more") : i18n("Battery %1%", s("battery"))
     switchWidth: Kirigami.Units.gridUnit * 12

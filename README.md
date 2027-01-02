@@ -62,11 +62,12 @@ on the computer but are switched off.
 | Colors | Ember Dark and Ember Light for KDE apps |
 | Plasma theme | Rounded popups, notifications, taskbar, one mark per open app |
 | [Icons](docs/icons/README.md) | 187 apps in dark and light, 15 places, 11 file types, and matching system icons |
-| Ember Start Menu | Search, pinned apps, recent files, power buttons |
+| Ember Start Menu | Search, pinned apps, apps by category, all apps, recent files, power buttons |
 | Ember Quick Settings | Wi-Fi, Bluetooth, night light, do not disturb, airplane mode, power saver, sound, brightness, media |
-| Battery ring | A yellow ring around the exact percent. Becomes a battery with a lightning bolt while plugged in. Red at 15% and under. Click it for time left. On a thin taskbar (under 40 pixels) it turns into a regular battery. |
+| Battery ring | A yellow ring around the exact percent. Becomes a battery with a lightning bolt while plugged in. Red at 15% and under. Click it for time left. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
-| Show desktop button | Hides your windows, and brings them back |
+| Clock | Bold time over the date, both the same width. Click it for a calendar. |
+| Show desktop button | Hides your windows, and brings them back. Not on the taskbar unless you add it. |
 | Volume, mic and brightness pop-ups | A small pill with an amber bar |
 | Wallpaper | Sunrise in light and dark, up to 5120 x 1440 |
 | Konsole colors | Used unless you already chose your own Konsole profile |
