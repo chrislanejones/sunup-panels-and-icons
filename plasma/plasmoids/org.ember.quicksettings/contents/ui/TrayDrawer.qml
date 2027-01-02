@@ -59,7 +59,7 @@ Item {
         list.filterRowCallback = (row, parent) => {
             const all = list.sourceModel
             const id = all.data(all.index(row, 0, parent), all.KItemModels.KRoleNames.role("itemId"))
-            return was(row, parent) && !["org.kde.plasma.notifications", "org.kde.plasma.volume", "org.kde.plasma.networkmanagement", "plasmashell_microphone", "org.kde.plasma.keyboardlayout"].includes(id)
+            return was(row, parent) && !["org.kde.plasma.notifications", "org.kde.plasma.volume", "org.kde.plasma.networkmanagement", "plasmashell_microphone", "org.kde.plasma.keyboardlayout", "org.kde.plasma.clipboard"].includes(id)
         }
         list.invalidate()
     }

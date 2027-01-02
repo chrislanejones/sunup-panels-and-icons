@@ -83,7 +83,7 @@ Tab moves to the buttons and Enter presses them.
   Press it to switch.
 - **Keep awake**, the coffee cup, stops the computer sleeping.
 - The 3×3 button opens the other status icons as tiles, three to a row. Trash,
-  disk quota, weather report, Bluetooth, display configuration, brightness, audio volume, networks, the microphone-in-use icon, keyboard layout and notifications
+  disk quota, weather report, Bluetooth, display configuration, brightness, audio volume, networks, the microphone-in-use icon, keyboard layout, clipboard and notifications
   are left out. **Do not disturb** is also at the bottom of the bell's sidebar.
 - **Notifications** picks the spot on the taskbar or KDE's pop-ups.
 
