@@ -40,6 +40,14 @@ volume() { have wpctl || { echo none; return; }
   local v; v=$(t wpctl get-volume @DEFAULT_AUDIO_SINK@)
   [ -n "$v" ] && awk '{printf "%d\n", $2 * 100 + 0.5}' <<<"$v" || echo none; }
 
+# Where notifications show: on the taskbar (bar) or as KDE's pop-ups (popup).
+# Says none when the taskbar has no notification spot.
+shell="org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s"
+spots='panels().forEach(function (p) { p.widgets("org.ember.notice").forEach(function (w) { w.currentConfigGroup = ["General"]; '
+notices() {
+  case "$(t busctl --user call $shell "$spots print(String(w.readConfig('popups', false)) + ';') }) })")" in
+    *true*) echo popup ;; *false*) echo bar ;; *) echo none ;; esac; }
+
 case "$1" in
 state)
   w=$(wifi); b=$(bt)
@@ -50,6 +58,7 @@ state)
   echo "night=$(night)"; echo "dnd=$(dnd)"; echo "saver=$(saver)"
   if [ "$w" = none ] && [ "$b" = none ]; then echo air=none
   elif [ "$w" != on ] && [ "$b" != on ]; then echo air=on; else echo air=off; fi
+  echo "notices=$(notices)"
   echo "volume=$(volume)"
   have wpctl && t wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo muted=on || echo muted=off
   echo "brightness=$(brightness)"
@@ -78,6 +87,9 @@ set)
       [ "$b" = on ] && "$BASH" "$0" set bt on
     fi ;;
   volume) wpctl set-volume @DEFAULT_AUDIO_SINK@ "${v//[^0-9]/}%" ;;
+  notices)
+    [ "$v" = popup ] && a=true || a=false
+    t busctl --user call $shell "$spots w.writeConfig('popups', $a); w.reloadConfig() }) })" >/dev/null ;;
   mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
   brightness)
     v=${v//[^0-9]/}; done_=

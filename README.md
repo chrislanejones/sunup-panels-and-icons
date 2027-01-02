@@ -66,10 +66,10 @@ on the computer but are switched off.
 | [Icons](docs/icons/README.md) | 199 apps in dark and light, 15 places, 11 file types, and colored icons for System Settings and the tray |
 | Window buttons | A plain minus, square and X |
 | Ember Start Menu | Search, pinned apps, apps by category, all apps, recent files, power buttons |
-| Ember Quick Settings | Wi-Fi, Bluetooth, night light, do not disturb, airplane mode, power saver, sound, brightness, media |
+| Ember Quick Settings | Wi-Fi, Bluetooth, night light, do not disturb, airplane mode, power saver, sound, brightness, which speakers and microphone to use, media |
 | Battery ring | A yellow ring around the exact percent. Becomes a battery with a lightning bolt while plugged in. Red at 15% and under. Click it for time left. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
-| Notification slot | New notifications show at the left end of the taskbar, with an X to dismiss, instead of popping up. Urgent ones still pop up. |
+| Notification slot | New notifications show at the left end of the taskbar, with an X to dismiss, instead of popping up. Urgent ones still pop up. Prefer KDE's pop-ups? Switch in Quick Settings. |
 | Clock | Bold time over the date, both the same width. Click it for a calendar that matches Quick Settings. |
 | Show desktop button | Hides your windows, and brings them back. Not on the taskbar unless you add it. |
 | Volume, mic and brightness pop-ups | A small pill with an amber bar |

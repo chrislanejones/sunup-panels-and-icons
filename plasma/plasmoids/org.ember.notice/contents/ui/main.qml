@@ -24,6 +24,10 @@ PlasmoidItem {
     property var picture: "preferences-desktop-notification"
     property int lasts: 5000
     property bool opens: false
+    // "Pop-up" chosen in Quick Settings: this spot stays empty and KDE's popups are on
+    readonly property bool popups: Plasmoid.configuration.popups
+    onPopupsChanged: if (popups) shown = false
+    Binding { when: root.quiet !== null; target: root.quiet; property: "active"; value: !root.popups }
     // urgent ones still pop up, so they are left to KDE
     property var quiet: null
 
@@ -60,6 +64,7 @@ PlasmoidItem {
         }
         if (best < 0) return
         seen = when
+        if (popups) return
         row = best
         shownId = get(best, NM.Notifications.IdRole)
         app = get(best, NM.Notifications.ApplicationNameRole) || ""

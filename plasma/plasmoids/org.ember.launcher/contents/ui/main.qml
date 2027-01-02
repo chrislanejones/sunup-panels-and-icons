@@ -60,6 +60,14 @@ PlasmoidItem {
     Sessions.SessionManagement { id: session }
     KCoreAddons.KUser { id: me }
 
+    // What to pin for an entry. Settings pages found by searching have no ID of
+    // their own, so use the name of their app file.
+    function pinId(entry) {
+        if (entry.favoriteId) return entry.favoriteId
+        const file = String(entry.url || "").match(/\/([^\/]+\.desktop)$/)
+        return file ? decodeURIComponent(file[1]) : ""
+    }
+
     // The first group is every app, A to Z. The others are KDE's categories, each A to Z.
     property var allApps: null
     property var groups: []
@@ -137,11 +145,12 @@ PlasmoidItem {
                 PC3.Label { anchors { top: pic.bottom; topMargin: 7; left: parent.left; right: parent.right; leftMargin: 6; rightMargin: 6 } text: cell.model.display || ""; textFormat: Text.PlainText; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
             }
             onClicked: full.launch(source, index)
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: { pinMenu.appId = cell.model.favoriteId || ""; if (pinMenu.appId) pinMenu.popup() } }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: { pinMenu.show(cell.model) } }
         }
         PC3.Menu {
             id: pinMenu
             property string appId
+            function show(entry) { appId = root.pinId(entry); if (appId) popup() }
             readonly property bool isPinned: appId !== "" && rootModel.favoritesModel.isFavorite(appId)
             PC3.MenuItem {
                 icon.name: pinMenu.isPinned ? "window-unpin" : "window-pin"
@@ -253,6 +262,7 @@ PlasmoidItem {
                         PC3.Label { Layout.rightMargin: 8; Layout.maximumWidth: 220; text: hit.model.group || ""; textFormat: Text.PlainText; elide: Text.ElideRight; color: Kirigami.Theme.disabledTextColor; font.pointSize: Kirigami.Theme.smallFont.pointSize }
                     }
                     onClicked: full.launch(full.found, index)
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pinMenu.show(hit.model) }
                 }
                 PC3.Label { anchors.centerIn: parent; visible: foundList.count === 0 && !runner.querying; text: i18n("Nothing found"); color: Kirigami.Theme.disabledTextColor }
             }
@@ -402,7 +412,7 @@ PlasmoidItem {
                                         Keys.onDownPressed: nextItemInFocusChain(true).forceActiveFocus()
                                         Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus()
                                         Keys.onLeftPressed: names.children[groupList.current].forceActiveFocus()
-                                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: { pinMenu.appId = model.favoriteId || ""; if (pinMenu.appId) pinMenu.popup() } }
+                                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: { pinMenu.show(model) } }
                                     }
                                 }
                             }

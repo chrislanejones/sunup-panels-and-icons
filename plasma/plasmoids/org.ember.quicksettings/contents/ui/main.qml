@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import org.kde.plasma.plasmoid
@@ -115,7 +116,7 @@ PlasmoidItem {
                 Tile { glyph: "ember-battery-profile-powersave"; label: i18n("Power saver"); state_: root.s("saver"); onClicked: root.toggle("saver") }
             }
             Card {
-                visible: vol.visible || bri.visible
+                visible: root.s("volume") !== "none" || root.s("brightness") !== "none"
                 implicitHeight: levels.implicitHeight + 12
                 ColumnLayout {
                     id: levels
@@ -123,6 +124,42 @@ PlasmoidItem {
                     spacing: 2
                     Level { id: vol; what: "volume"; tip: i18n("Volume"); glyph: root.s("muted") === "on" ? "ember-audio-volume-muted" : "ember-audio-volume-high"; onIconClicked: root.set("mute", "toggle"); Component.onCompleted: root.volLevel = this }
                     Level { id: bri; what: "brightness"; tip: i18n("Brightness"); glyph: "ember-brightness-high"; Component.onCompleted: root.briLevel = this }
+                }
+            }
+            // speakers and microphones; left out if KDE's volume part is missing
+            Loader { Layout.fillWidth: true; visible: status === Loader.Ready; source: "Devices.qml"; onLoaded: item.switched.connect(() => again.restart()) }
+            // where notifications show up
+            Card {
+                visible: root.s("notices") !== "none"
+                implicitHeight: 44
+                RowLayout {
+                    anchors { fill: parent; leftMargin: 14; rightMargin: 4 }
+                    spacing: 4
+                    PC3.Label { Layout.fillWidth: true; text: i18n("Notifications"); font.weight: Font.DemiBold }
+                    Repeater {
+                        model: [["bar", i18n("Taskbar")], ["popup", i18n("Pop-up")]]
+                        T.AbstractButton {
+                            id: pick
+                            required property var modelData
+                            readonly property bool on: root.s("notices") === modelData[0]
+                            implicitHeight: 36
+                            implicitWidth: 96
+                            hoverEnabled: true
+                            focusPolicy: Qt.StrongFocus
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: i18n("Notifications: %1", modelData[1])
+                            Accessible.checked: on
+                            onClicked: root.set("notices", modelData[0])
+                            Keys.onReturnPressed: clicked()
+                            background: Rectangle {
+                                radius: 10
+                                color: pick.on ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, pick.hovered ? 0.11 : 0)
+                                border.width: pick.visualFocus ? 2 : 0
+                                border.color: Kirigami.Theme.textColor
+                            }
+                            contentItem: PC3.Label { text: pick.modelData[1]; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: pick.on ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor }
+                        }
+                    }
                 }
             }
             Card {

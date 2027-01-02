@@ -65,13 +65,26 @@ Tab moves to the buttons and Enter presses them.
   System Settings, the button follows that schedule.
 - Airplane mode turns off Wi-Fi and Bluetooth, and remembers what was on.
 
+- **Speakers** and **Microphone** list what is plugged in. Click one to use it.
+  The microphone side also has mute and a level slider.
+- **Notifications** picks the spot on the taskbar or KDE's pop-ups.
+
 ## Calendar
 
 | Dark | Light |
 |---|---|
 | ![Calendar, dark](../images/calendar-dark.jpg) | ![Calendar, light](../images/calendar-light.jpg) |
 
-The arrows change the month. The small clock button opens the date and time settings.
+Click the month or the year at the top to jump to another one, or use the Days,
+Months and Years buttons underneath. The arrows move by a month, a year or 12
+years to match. Esc goes back to the days. The small clock button opens the date
+and time settings.
+The bottom row picks how many months show: this one, with last month, with next
+month, or all three.
+
+The globe button swaps the calendar for a map of where it is day and night. Drag
+the slider to see up to 12 hours either way, or press play. It uses AM and PM or
+24 hours, whichever your system does.
 
 ## Window buttons
 
