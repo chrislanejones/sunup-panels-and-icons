@@ -173,6 +173,11 @@ _tooth = poly((9.3, 1.6), (12.7, 1.6), (13.6, 6), (8.4, 6), r=.5)
 GEAR = u(disc(11, 11, 7), *[turn(_tooth, 45 * i) for i in range(8)]).buffer(-.35).buffer(.35, quad_segs=Q) - disc(11, 11, 3.1)
 DISPLAY = u(frame(1.8, 3, 20.2, 15.6, 2.6), box(9.6, 15, 12.4, 18.6), box(6.4, 17.6, 15.6, 19.5, .9))
 USB = u(box(5, 8.4, 17, 20.6, 2.8) - box(8.2, 12.4, 13.8, 14.2, .8), frame(6.9, 1.6, 15.1, 10, 1.3) - box(5, 8.4, 17, 11))
+EYE = u(poly(*[(11 + 10 * math.cos(a) , 11 + 6.6 * math.sin(a) * abs(math.sin(a)) ** .25) for a in [i * math.pi / 30 for i in range(60)]], r=.4)) - (disc(11, 11, 4.4) - disc(11, 11, 2.2))
+BUG = u(box(6.8, 7, 15.2, 19.4, 4.2) - line((11, 10), (11, 18), w=1.3), arc(11, 7.2, 2.9, 180, 360, w=2.4),
+        *[line((a, b), (c, d), w=1.7) for a, b, c, d in ((6.6, 10, 2.8, 7.8), (6.4, 13.2, 2, 13.2), (6.8, 16.4, 3, 18.8), (15.4, 10, 19.2, 7.8), (15.6, 13.2, 20, 13.2), (15.2, 16.4, 19, 18.8))])
+BOOK = u(frame(2, 3.6, 12, 18, 1.8, w=1.9), frame(10, 3.6, 20, 18, 1.8, w=1.9))
+MARKER = u(poly((6.2, 11.4), (14.6, 2.6), (19.4, 7.2), (10.8, 15.8), r=.6), poly((4.9, 12.7), (9.5, 17.1), (7.6, 18.2), (3.6, 17.6), r=.3), line((11.6, 19.4), (19.2, 19.4), w=1.9))
 SWITCHES = u(box(2, 3, 20, 10, 3.5) - disc(16.5, 6.5, 2.1), frame(2, 12, 20, 19, 3.5, 1.7), disc(5.6, 15.5, 1.7))
 _cam = u(box(2, 5.5, 20, 19, 2.8), poly((6.3, 7), (8, 3), (14, 3), (15.7, 7), r=.8))
 CAMERA = u(_cam - _cam.buffer(-1.9), ring(11, 12, 2.9, 1.9))
@@ -363,6 +368,13 @@ def names():
     add(SAVE, "system-save-session")
     # settings, camera, windows, desktop
     add(GEAR, "configure", "settings-configure")
+    ICONS["preferences-system-time-symbolic"] = Icon(u(ring(11, 11, 8.2), line((11, 6.4), (11, 11), (14.2, 13))))
+    add(MARKER, "draw-highlight")
+    add(slashed(EYE), "view-hidden", "hint")
+    add(EYE, "view-visible")
+    add(BUG, "tools-report-bug")
+    add(BOOK, "help-contents")
+    add(HELP, "help-contextual", "help-hint")
     add(USB, "device-notifier")
     add(DISPLAY, "preferences-desktop-display-randr")
     ICONS["preferences-desktop-display-symbolic"] = Icon(DISPLAY)
@@ -437,6 +449,12 @@ def svg(icon, size):
 
 def main():
     names()
+    import tiles   # names that are colored tiles instead
+    for name in tiles.MONO:
+        ICONS[f"ember-{name}"] = ICONS[name + "-symbolic"] if name + "-symbolic" in ICONS else ICONS[name]
+    for name, (icon, _) in tiles.SET.items():   # a one-color version of every tile
+        if not name.endswith("-symbolic"):
+            ICONS.setdefault(name + "-symbolic", icon)
     out = THEME / "system"
     shutil.rmtree(out, ignore_errors=True)
     # Headphones and a few others also have big colored pictures. Those stay.
@@ -445,7 +463,7 @@ def main():
         (out / str(size)).mkdir(parents=True)
         first = {}
         for name, icon in ICONS.items():
-            if size == 32 and name in colored:
+            if name in tiles.SET or size == 32 and name in colored:
                 continue
             text, file = svg(icon, size), out / str(size) / f"{name}.svg"
             if text in first:

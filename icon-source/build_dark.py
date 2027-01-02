@@ -18,6 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import build
+import tiles
 
 ROOT = Path(__file__).resolve().parent.parent / "icons"
 LIGHT, DARK = ROOT / "Ember-Icons", ROOT / "Ember-Icons-Dark"
@@ -127,6 +128,8 @@ def main():
         dst.mkdir(parents=True)
         dirs.append(f"{s}x{s}/apps")
         for f in sorted(src.iterdir()):
+            if f.stem in tiles.SET:
+                continue   # drawn below
             if f.is_symlink():
                 (dst / f.name).symlink_to(os.readlink(f))
             elif f.stem in KEEP or f.stem.startswith("osd-"):
@@ -141,6 +144,14 @@ def main():
     build.DARK = True
     build.ICONS["systemsettings"] = settings
     build.write(DARK, [n for n in build.ICONS if n not in KEEP])
+    tiles.write(DARK)
+    # KDE looks for "name" here before it looks for "name-symbolic" in Ember-Icons, so
+    # point to the one-color drawings of everything that also has a colored one.
+    for s in (16, 22, 24, 32):
+        src = LIGHT / "system" / str(s)
+        for f in sorted(src.glob("*-symbolic.svg")):
+            if (DARK / f"{s}x{s}" / "apps" / f"{f.stem[:-9]}.png").exists():
+                (DARK / f"{s}x{s}" / "apps" / f.name).symlink_to(f"../../../Ember-Icons/system/{s}/{f.name}")
     index = ["[Icon Theme]", "Name=Ember Icons Dark", "Comment=Ember app icons on dark tiles", "FollowsColorScheme=true",
              "Inherits=Ember-Icons,breeze-dark,breeze,hicolor", "Directories=" + ",".join(dirs)]
     for s, d in zip(SIZES, dirs):

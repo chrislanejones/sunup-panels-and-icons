@@ -11,18 +11,32 @@ the clock stay about the same size as each other at any taskbar height. The batt
 ring is a little bigger so its number is readable. The arrow on a tile opens the
 rest of the tray icons.
 
+Only the arrow, Quick Settings, the battery ring and the clock stay on the taskbar.
+
 ![The icons near the clock on taskbars 32, 40, 48 and 64 pixels tall](../images/taskbar-heights.png)
 
 To change the height, right-click the taskbar and choose **Show Panel Configuration**.
 There you can also drag the start button to the left. Updates leave it where you put it.
 
-**The clock** shows the time over the date. Click it for a calendar. It has no extra
+**The clock** shows the time over the date. Click it for a [calendar](#calendar). It has no extra
 time zones or calendar events. If you need those, right-click it, choose **Show
 Alternatives**, and pick KDE's Digital Clock. Updates keep that too.
 
 **Show desktop** is not on the taskbar. Meta+D (the Windows key and D) does the same.
 To get the button back, right-click the taskbar, choose **Add or Manage Widgets**,
 and add **Ember Show Desktop**.
+
+## Tray icons
+
+Everything else near the clock is behind the arrow.
+
+| Dark | Light |
+|---|---|
+| ![Tray icons, dark](../images/tray-dark.jpg) | ![Tray icons, light](../images/tray-light.jpg) |
+
+To bring one back to the taskbar, right-click the arrow, choose **Configure System
+Tray**, open **Entries**, and set it to **Always shown**. Updates leave it there. An app
+you install later may show its icon on the taskbar. Hide it on that same page.
 
 ## Start menu
 
@@ -50,6 +64,22 @@ Tab moves to the buttons and Enter presses them.
 - Night light turns on right away the first time. If you set a schedule in
   System Settings, the button follows that schedule.
 - Airplane mode turns off Wi-Fi and Bluetooth, and remembers what was on.
+
+## Calendar
+
+| Dark | Light |
+|---|---|
+| ![Calendar, dark](../images/calendar-dark.jpg) | ![Calendar, light](../images/calendar-light.jpg) |
+
+The arrows change the month. The small clock button opens the date and time settings.
+
+## Window buttons
+
+Minimize is a minus, maximize is a square and close is an X. To use KDE's again, open
+System Settings, go to **Colors & Themes**, then **Window Decorations**, and pick Breeze.
+The next install or change of mode turns the Ember ones back on.
+
+![System Settings with the Ember window buttons and icons](../images/settings-dark.jpg)
 
 ## Battery ring
 

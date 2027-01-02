@@ -5,7 +5,6 @@ import org.kde.plasma.components as PC3
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5
-import org.kde.plasma.workspace.calendar as PlasmaCalendar
 
 // The time over the date, both stretched to exactly the same width.
 PlasmoidItem {
@@ -74,30 +73,147 @@ PlasmoidItem {
         }
     }
 
-    fullRepresentation: ColumnLayout {
-        Layout.preferredWidth: 360
-        Layout.minimumWidth: 360
-        Layout.maximumWidth: 360
-        Layout.preferredHeight: 400
-        Layout.minimumHeight: 400
-        Layout.maximumHeight: 400
-        spacing: 6
-        PlasmaCalendar.MonthView {
-            id: month
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.margins: 6
-            borderOpacity: 0
-            today: root.now
-            firstDayOfWeek: Qt.locale().firstDayOfWeek
-            Connections { target: root; function onExpandedChanged() { if (root.expanded) month.resetToToday() } }
+    // same cards and round buttons as Quick Settings
+    component Card: Rectangle { Layout.fillWidth: true; radius: 12; color: Qt.alpha(Kirigami.Theme.textColor, 0.06) }
+
+    fullRepresentation: FocusScope {
+        id: full
+        Layout.preferredWidth: 400
+        Layout.minimumWidth: 400
+        Layout.preferredHeight: col.implicitHeight + 16
+        Layout.minimumHeight: col.implicitHeight + 16
+        Layout.maximumHeight: col.implicitHeight + 16
+        focus: true
+
+        readonly property var loc: Qt.locale()
+        property date shown: new Date()      // any day in the month on screen
+        readonly property int year: shown.getFullYear()
+        readonly property int month: shown.getMonth()
+        readonly property bool thisMonth: year === root.now.getFullYear() && month === root.now.getMonth()
+        // the first square: the start of the week that holds the 1st
+        readonly property int lead: (new Date(year, month, 1).getDay() - loc.firstDayOfWeek % 7 + 7) % 7
+        readonly property int weeks: Math.ceil((lead + new Date(year, month + 1, 0).getDate()) / 7)
+        function move(n) { shown = new Date(year, month + n, 1) }
+        function today() { shown = new Date() }
+        Connections { target: root; function onExpandedChanged() { if (root.expanded) { full.today(); full.forceActiveFocus() } } }
+        Keys.onLeftPressed: move(-1)
+        Keys.onRightPressed: move(1)
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_PageUp) { move(-1); event.accepted = true }
+            else if (event.key === Qt.Key_PageDown) { move(1); event.accepted = true }
+            else if (event.key === Qt.Key_Home) { today(); event.accepted = true }
         }
-        PC3.ToolButton {
-            Layout.alignment: Qt.AlignRight
-            Layout.margins: 6
-            icon.name: "configure"
-            text: i18n("Date and time settings")
-            onClicked: { root.expanded = false; run.connectSource("systemsettings kcm_clock") }
+
+        ColumnLayout {
+            id: col
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+            spacing: 8
+
+            // today
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 76
+                radius: 12
+                color: Kirigami.Theme.highlightColor
+                RowLayout {
+                    anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
+                    spacing: 12
+                    ColumnLayout {
+                        spacing: 0
+                        PC3.Label { text: full.loc.toString(root.now, "dddd"); font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.25; color: Kirigami.Theme.highlightedTextColor }
+                        PC3.Label { text: full.loc.toString(root.now, "MMMM d, yyyy"); color: Kirigami.Theme.highlightedTextColor; opacity: 0.85 }
+                    }
+                    Item { Layout.fillWidth: true }
+                    PC3.Label { text: root.time; font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2; font.features: { "tnum": 1 }; color: Kirigami.Theme.highlightedTextColor }
+                }
+            }
+
+            // the month
+            Card {
+                implicitHeight: page.implicitHeight + 16
+                WheelHandler { property real sum: 0; onWheel: event => { sum += event.angleDelta.y; if (Math.abs(sum) >= 120) { full.move(sum > 0 ? -1 : 1); sum = 0 } } }
+                ColumnLayout {
+                    id: page
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+                    spacing: 4
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        PC3.Label { Layout.leftMargin: 12; Layout.fillWidth: true; text: full.loc.standaloneMonthName(full.month) + " " + full.year; font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.1 }
+                        RoundButton { glyph: "go-previous-symbolic"; tip: i18n("Month before"); onClicked: full.move(-1) }
+                        RoundButton { glyph: "go-next-symbolic"; tip: i18n("Month after"); onClicked: full.move(1) }
+                    }
+                    Grid {
+                        id: days
+                        Layout.fillWidth: true
+                        columns: 7
+                        readonly property real cell: width / 7
+                        Repeater {
+                            model: 7
+                            PC3.Label {
+                                required property int index
+                                width: days.cell; height: 28
+                                horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                                text: full.loc.standaloneDayName((full.loc.firstDayOfWeek + index) % 7, Locale.ShortFormat)
+                                font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.smallFont.pointSize
+                                color: Kirigami.Theme.disabledTextColor
+                            }
+                        }
+                        Repeater {
+                            model: full.weeks * 7
+                            Item {
+                                id: square
+                                required property int index
+                                readonly property date day: new Date(full.year, full.month, 1 - full.lead + index)
+                                readonly property bool inside: day.getMonth() === full.month
+                                readonly property bool now: day.toDateString() === root.now.toDateString()
+                                width: days.cell; height: 40
+                                Accessible.role: Accessible.StaticText
+                                Accessible.name: full.loc.toString(day, "dddd, MMMM d")
+                                Rectangle { anchors.centerIn: parent; width: 36; height: 36; radius: 18; visible: square.now; color: Kirigami.Theme.highlightColor }
+                                PC3.Label {
+                                    anchors.centerIn: parent
+                                    text: square.day.getDate()
+                                    font.weight: square.now ? Font.Bold : Font.Medium
+                                    opacity: square.inside || square.now ? 1 : 0.35
+                                    color: square.now ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 2
+                PC3.Label {
+                    Layout.leftMargin: 12
+                    text: full.thisMonth ? i18n("Week %1", full.week(root.now)) : ""
+                    color: Kirigami.Theme.disabledTextColor
+                }
+                Item { Layout.fillWidth: true }
+                PC3.AbstractButton {
+                    id: back
+                    visible: !full.thisMonth
+                    hoverEnabled: true
+                    focusPolicy: Qt.TabFocus
+                    implicitHeight: 30
+                    implicitWidth: word.implicitWidth + 28
+                    Accessible.name: word.text
+                    onClicked: full.today()
+                    Keys.onReturnPressed: clicked()
+                    background: Rectangle { radius: 15; color: Qt.alpha(Kirigami.Theme.textColor, back.down ? 0.20 : back.hovered ? 0.15 : 0.08); border.width: back.activeFocus ? 2 : 0; border.color: Kirigami.Theme.focusColor }
+                    contentItem: PC3.Label { id: word; text: i18n("Back to today"); font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                }
+                RoundButton { glyph: "preferences-system-time-symbolic"; tip: i18n("Date and time settings"); onClicked: { root.expanded = false; run.connectSource("systemsettings kcm_clock") } }
+            }
+        }
+        // ISO week number
+        function week(d) {
+            const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+            t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
+            return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7)
         }
     }
 }

@@ -1,18 +1,30 @@
 // Ember taskbar: start button and apps centered, tray and clock right.
-// The ring replaces KDE's battery icon, which moves behind the tray's arrow.
-// Tray icons grow with the taskbar, so they match the buttons beside them.
+// The bar keeps the arrow, Quick Settings, the battery ring and the clock. Every other
+// icon goes behind the arrow. This happens once. If you bring one back, it stays.
+var running = [];   // install.sh fills in the apps that have a tray icon right now
+var tucked = ["volume", "networkmanagement", "bluetooth", "battery", "brightness", "notifications", "clipboard", "devicenotifier",
+    "keyboardlayout", "keyboardindicator", "mediacontroller", "printmanager", "manage-inputmethod", "cameraindicator", "vault", "weather",
+    "trash", "diskquota", "addons.katesessions", "nightcolorcontrol", "webbrowser"].map(function (x) { return "org.kde.plasma." + x; })
+    .concat(["org.kde.kscreen", "org.kde.kdeconnect", "org.kde.merkuro.contact", "cachy-update", "arch-update", "tray-icon tray app"], running);
 function emberTray(tray) {
     var where = [tray];
     tray.currentConfigGroup = [];
     var id = tray.readConfig("SystrayContainmentId", "");
     if (id) { var c = desktopById(Number(id)); if (c) where.push(c); }
+    function list(h, key) { var l = where[h].readConfig(key, []); return typeof l === "string" ? (l.length ? l.split(",") : []) : l.map(String); }
     for (var h = 0; h < where.length; h++) {
         where[h].currentConfigGroup = ["General"];
-        where[h].writeConfig("scaleIconsToFit", true);
+        // KDE measures the icon size from the tray itself, so the arrow alone would be tiny
+        where[h].writeConfig("scaleIconsToFit", false);
         where[h].writeConfig("iconSpacing", 0);
-        var l = where[h].readConfig("hiddenItems", []);
-        if (typeof l === "string") l = l.length ? l.split(",") : [];
-        if (l.indexOf("org.kde.plasma.battery") < 0) { l.push("org.kde.plasma.battery"); where[h].writeConfig("hiddenItems", l); }
+        if (String(where[h].readConfig("emberTucked", false)) !== "true") {
+            var l = list(h, "hiddenItems");
+            tucked.concat(list(h, "knownItems"), list(h, "extraItems"), list(h, "shownItems")).forEach(function (x) { if (l.indexOf(x) < 0) l.push(x); });
+            where[h].writeConfig("hiddenItems", l);
+            where[h].writeConfig("shownItems", []);
+            where[h].writeConfig("emberTucked", true);
+        }
+        where[h].reloadConfig();
     }
 }
 var pinned = [];

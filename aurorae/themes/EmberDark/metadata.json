@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "EmberDark",
+    "Name": "Ember Dark",
+    "Description": "Flat title bar with plain minimize, maximize and close buttons",
+    "Authors": [
+      {
+        "Name": "Chris Lane Jones"
+      }
+    ],
+    "License": "MIT",
+    "Version": "1.0"
+  }
+}

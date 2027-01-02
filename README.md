@@ -12,7 +12,7 @@ and dark modes. The theme shows up in KDE as **Ember**.
 | [Icons](docs/icons/README.md) | [Layouts](docs/layouts/README.md) |
 |---|---|
 | [![System icons](docs/images/system-icons-dark.png)](docs/icons/README.md) | [![Start menu](docs/images/start-menu-dark.jpg)](docs/layouts/README.md) |
-| App, system, folder and file icons | Taskbar, start menu, Quick Settings, battery and monitor picker |
+| App, system, folder and file icons | Taskbar, start menu, Quick Settings, calendar, battery and window buttons |
 
 ## Install
 
@@ -61,12 +61,13 @@ on the computer but are switched off.
 |---|---|
 | Colors | Ember Dark and Ember Light for KDE apps |
 | Plasma theme | Rounded popups, notifications, taskbar, one mark per open app |
-| [Icons](docs/icons/README.md) | 187 apps in dark and light, 15 places, 11 file types, and matching system icons |
+| [Icons](docs/icons/README.md) | 199 apps in dark and light, 15 places, 11 file types, and colored icons for System Settings and the tray |
+| Window buttons | A plain minus, square and X |
 | Ember Start Menu | Search, pinned apps, apps by category, all apps, recent files, power buttons |
 | Ember Quick Settings | Wi-Fi, Bluetooth, night light, do not disturb, airplane mode, power saver, sound, brightness, media |
 | Battery ring | A yellow ring around the exact percent. Becomes a battery with a lightning bolt while plugged in. Red at 15% and under. Click it for time left. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
-| Clock | Bold time over the date, both the same width. Click it for a calendar. |
+| Clock | Bold time over the date, both the same width. Click it for a calendar that matches Quick Settings. |
 | Show desktop button | Hides your windows, and brings them back. Not on the taskbar unless you add it. |
 | Volume, mic and brightness pop-ups | A small pill with an amber bar |
 | Wallpaper | Sunrise in light and dark, up to 5120 x 1440 |

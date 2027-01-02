@@ -9,8 +9,14 @@ for size in 16 22 24 32; do
     [ -d "$theme/$group/$size" ] || continue
     for f in "$here/system/$size"/*.svg; do
       n=${f##*/}
-      [ -e "$here/$group/$size/$n" ] || rm -f "$theme/$group/$size/$n"
+      [ -f "$theme/$group/$size/$n" ] && [ ! -e "$here/$group/$size/$n" ] && rm -f "$theme/$group/$size/$n"
     done
   done
 done
+# the same for icons that are now colored tiles
+tmp=$(mktemp) && ls "$here/48x48/apps" | sed 's/\.png$//' > "$tmp"
+(cd "$theme" && find actions apps applets devices preferences status system -name '*.svg' 2>/dev/null) |
+  awk -v names="$tmp" 'BEGIN { while ((getline n < names) > 0) tile[n] = 1 } { b = $0; sub(".*/", "", b); sub(/\.svg$/, "", b); if (b in tile) print }' |
+  while IFS= read -r f; do [ -e "$here/$f" ] || [ -L "$here/$f" ] || rm -f "$theme/$f"; done
+rm -f "$tmp"
 exit 0

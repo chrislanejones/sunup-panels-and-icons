@@ -39,14 +39,24 @@ cp -rT color-schemes "$data/color-schemes" &&
 cp -rT plasma "$data/plasma" &&
 cp -rT wallpapers "$data/wallpapers" &&
 cp -rT konsole "$data/konsole" &&
+mkdir -p "$data/aurorae" && cp -rT aurorae "$data/aurorae" &&
 sh icons/clean-old.sh "$data/icons/Ember-Icons" &&
 mkdir -p "$data/icons" && cp -rPT --remove-destination icons/Ember-Icons "$data/icons/Ember-Icons" &&
 cp -rPT --remove-destination icons/Ember-Icons-Dark "$data/icons/Ember-Icons-Dark" || die "Copying failed. Nothing has been switched on yet."
+sh icons/link-apps.sh "$data/icons" /usr/share/applications /usr/local/share/applications "$data/applications"
 chmod -R u+rwX "$data/plasma/plasmoids/org.ember.launcher" "$data/plasma/plasmoids/org.ember.quicksettings"
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
 
 say "Turning on Ember ($mode)"
 plasma-apply-lookandfeel --apply "org.ember.$mode" || die "KDE refused the theme. Run ./undo.sh to go back."
+# Window buttons. The part of KDE that draws them comes with KWin on Arch and CachyOS.
+if [ -n "$(find /usr/lib /usr/lib64 -path '*org.kde.kdecoration3/org.kde.kwin.aurorae*.so' -print -quit 2>/dev/null)" ]; then
+  engine=org.kde.kwin.aurorae
+  [ -n "$(find /usr/lib /usr/lib64 -name 'org.kde.kwin.aurorae.v2.so' -print -quit 2>/dev/null)" ] && engine=org.kde.kwin.aurorae.v2
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library $engine
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__Ember${mode^}"
+  busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1
+else echo "Window buttons: install the package called aurorae, then run this again to get the Ember ones."; fi
 plasma-apply-wallpaperimage "$data/wallpapers/Ember" >/dev/null || echo "Wallpaper: pick Ember yourself in Desktop settings."
 kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
 kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$data/wallpapers/Ember/"
@@ -55,15 +65,26 @@ if [ -z "$(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultPr
   kwriteconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile "Ember${mode^}.profile"
 else echo "Konsole keeps your own profile. Ember colors are in its Appearance settings."; fi
 
+# Names of the apps that show a tray icon now, as a JavaScript list
+tray_apps() {
+  local w=org.kde.StatusNotifierWatcher item out=""
+  for item in $(busctl --user --json=short get-property $w /StatusNotifierWatcher $w RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*/[^"]*"' | tr -d '"'); do
+    id=$(busctl --user --json=short --timeout=2 get-property "${item%%/*}" "/${item#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | sed -n 's/.*"data":\(".*"\)}$/\1/p')
+    [ -n "$id" ] && out="$out${out:+, }$id"
+  done
+  printf '%s' "$out"
+}
+script() { local s new; s=$(cat "$1"); new="var running = [$(tray_apps)];"; printf '%s' "${s/"var running = [];"/"$new"}"; }
+
 if [ $taskbar = 1 ]; then
   say "Setting up the taskbar"
   if grep -q '^plugin=org.ember.launcher$' "$conf/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
-    if busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat update-taskbar.js)" >/dev/null; then
+    if busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(script update-taskbar.js)" >/dev/null; then
       sleep 4
       busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat order-taskbar.js)" >/dev/null
       sleep 12; echo "Your Ember taskbar is up to date."
     else echo "Could not update your Ember taskbar. Run ./install.sh again after you log back in."; fi
-  elif busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat panel.js)" >/dev/null; then
+  elif busctl --user --timeout=30 call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(script panel.js)" >/dev/null; then
     # Plasma saves the new taskbar a little later. Wait until every part is on disk.
     rc="$conf/plasma-org.kde.plasma.desktop-appletsrc"; ok=0
     printf 'Waiting for Plasma to save it'

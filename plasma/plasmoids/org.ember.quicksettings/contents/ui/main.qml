@@ -107,12 +107,12 @@ PlasmoidItem {
             GridLayout {
                 Layout.fillWidth: true
                 columns: 2; columnSpacing: 8; rowSpacing: 8; uniformCellWidths: true
-                Tile { glyph: "network-wireless-symbolic"; label: i18n("Wi-Fi"); state_: root.s("wifi"); note: on ? (root.st.ssid || "") : ""; onClicked: root.toggle("wifi") }
-                Tile { glyph: "network-bluetooth-symbolic"; label: i18n("Bluetooth"); state_: root.s("bt"); note: on ? (root.st.btdev || "") : ""; onClicked: root.toggle("bt") }
-                Tile { glyph: "redshift-status-on-symbolic"; label: i18n("Night light"); state_: root.s("night"); onClicked: root.toggle("night") }
-                Tile { glyph: "notifications-disabled-symbolic"; label: i18n("Do not disturb"); state_: root.quiet ? "on" : "off"; onClicked: root.toggleQuiet() }
-                Tile { glyph: "network-flightmode-on-symbolic"; label: i18n("Airplane mode"); state_: root.s("air"); onClicked: root.toggle("air") }
-                Tile { glyph: "battery-profile-powersave-symbolic"; label: i18n("Power saver"); state_: root.s("saver"); onClicked: root.toggle("saver") }
+                Tile { glyph: "ember-network-wireless"; label: i18n("Wi-Fi"); state_: root.s("wifi"); note: on ? (root.st.ssid || "") : ""; onClicked: root.toggle("wifi") }
+                Tile { glyph: "ember-network-bluetooth"; label: i18n("Bluetooth"); state_: root.s("bt"); note: on ? (root.st.btdev || "") : ""; onClicked: root.toggle("bt") }
+                Tile { glyph: "ember-redshift-status-on"; label: i18n("Night light"); state_: root.s("night"); onClicked: root.toggle("night") }
+                Tile { glyph: "ember-notifications-disabled"; label: i18n("Do not disturb"); state_: root.quiet ? "on" : "off"; onClicked: root.toggleQuiet() }
+                Tile { glyph: "ember-network-flightmode-on"; label: i18n("Airplane mode"); state_: root.s("air"); onClicked: root.toggle("air") }
+                Tile { glyph: "ember-battery-profile-powersave"; label: i18n("Power saver"); state_: root.s("saver"); onClicked: root.toggle("saver") }
             }
             Card {
                 visible: vol.visible || bri.visible
@@ -121,8 +121,8 @@ PlasmoidItem {
                     id: levels
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 6; rightMargin: 12 }
                     spacing: 2
-                    Level { id: vol; what: "volume"; tip: i18n("Volume"); glyph: root.s("muted") === "on" ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"; onIconClicked: root.set("mute", "toggle"); Component.onCompleted: root.volLevel = this }
-                    Level { id: bri; what: "brightness"; tip: i18n("Brightness"); glyph: "brightness-high-symbolic"; Component.onCompleted: root.briLevel = this }
+                    Level { id: vol; what: "volume"; tip: i18n("Volume"); glyph: root.s("muted") === "on" ? "ember-audio-volume-muted" : "ember-audio-volume-high"; onIconClicked: root.set("mute", "toggle"); Component.onCompleted: root.volLevel = this }
+                    Level { id: bri; what: "brightness"; tip: i18n("Brightness"); glyph: "ember-brightness-high"; Component.onCompleted: root.briLevel = this }
                 }
             }
             Card {

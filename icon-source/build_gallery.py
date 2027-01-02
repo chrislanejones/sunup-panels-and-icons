@@ -5,6 +5,7 @@
 """
 import os
 import re
+import sys
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -16,6 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 THEME, OUT = ROOT / "icons" / "Ember-Icons", ROOT / "docs" / "images"
 DARK, LIGHT = ("#1c1e23", "#f2f3f5"), ("#f5f6f8", "#1f2125")
 app = QGuiApplication([])
+sys.path.insert(0, str(ROOT / "icon-source"))
+from tiles import SET
 
 
 def canvas(w, h, bg):
@@ -36,13 +39,15 @@ def text(p, x, y, w, s, color, px=18, bold=False, align=Qt.AlignHCenter):
 
 
 def symbol(p, name, x, y, size, color):
-    svg = (THEME / "system" / "22" / f"{name}.svg").read_text().replace("#232629", color)
+    files = [THEME / "system" / "22" / f"{n}.svg" for n in (f"ember-{name}", name, f"{name}-symbolic")]
+    svg = next(f for f in files if f.exists()).read_text().replace("#232629", color)
     QSvgRenderer(QByteArray(svg.encode())).render(p, QRectF(x, y, size, size))
 
 
 def pictures(folder, out, cols, size=84, skip=r"^osd-", theme=THEME, mode=DARK):
     files = [f for f in sorted((THEME / "128x128" / folder).glob("*.png"), key=lambda f: f.name.lower())
-             if not f.is_symlink() and not re.search(skip, f.name)]
+             if not f.is_symlink() and not re.search(skip, f.name) and (f.stem not in SET or f.stem in NEW_APPS)]
+    files = list({f.read_bytes(): f for f in reversed(files)}.values())[::-1]   # each drawing once
     cell, rows = size + 32, -(-len(files) // cols)
     im, p = canvas(cols * cell + 32, rows * cell + 32, mode[0])
     for i, f in enumerate(files):
@@ -54,16 +59,16 @@ def pictures(folder, out, cols, size=84, skip=r"^osd-", theme=THEME, mode=DARK):
 
 
 SYSTEM = [
-    ("Wi-Fi", "network-wireless"), ("Wired", "network-wired"), ("Bluetooth", "network-bluetooth"), ("Airplane mode", "network-flightmode-on"),
-    ("VPN", "network-vpn"), ("Hotspot", "network-wireless-hotspot"), ("Wi-Fi off", "network-wireless-off"), ("Mobile data", "network-mobile-60"),
+    ("Wi-Fi", "network-wireless"), ("Bluetooth", "network-bluetooth"), ("Airplane mode", "network-flightmode-on"),
+    
     ("Volume", "audio-volume-high"), ("Muted", "audio-volume-muted"), ("Microphone", "audio-input-microphone"), ("Mic muted", "microphone-sensitivity-muted"),
     ("Headphones", "audio-headphones"), ("Brightness", "brightness-high"), ("Night light", "redshift-status-on"), ("Power saver", "battery-profile-powersave"),
-    ("Battery", "battery-080"), ("Charging", "battery-080-charging"), ("Notifications", "notifications"), ("Do not disturb", "notifications-disabled"),
+    ("Do not disturb", "notifications-disabled"),
     ("Power off", "system-shutdown"), ("Restart", "system-reboot"), ("Sleep", "system-suspend"), ("Hibernate", "system-hibernate"),
     ("Lock", "system-lock-screen"), ("Log out", "system-log-out"), ("Switch user", "system-switch-user"), ("Settings", "configure"),
     ("Screenshot", "camera-photo"), ("Camera", "camera-on"), ("Show desktop", "user-desktop-symbolic"), ("Full screen", "view-fullscreen"),
     ("Minimize", "window-minimize"), ("Maximize", "window-maximize"), ("Restore", "window-restore"), ("Close", "window-close"),
-    ("Clipboard", "klipper"), ("Tray arrow", "arrow-up"), ("Play", "media-playback-start"), ("Next", "media-skip-forward"),
+    ("Clipboard", "edit-paste"), ("Tray arrow", "arrow-up"), ("Play", "media-playback-start"), ("Next", "media-skip-forward"),
 ]
 
 
@@ -76,6 +81,27 @@ def system(mode, out):
         text(p, x, y + 76, cw, label, mode[1])
     p.end()
     im.save(str(OUT / out))
+
+
+TRAY = ["network-wireless", "network-bluetooth", "audio-volume-high", "battery-080", "brightness-high", "notifications", "klipper", "device-notifier",
+        "disk-quota", "cachy-update", "weather-none-available", "user-trash-symbolic"]
+NEW_APPS = ["CMakeSetup", "hwloc", "limine", "LimineSnapperSync", "assistant", "designer", "linguist", "qdbusviewer", "vulkan", "vkcube", "qv4l2", "avahi-discover"]
+
+
+def tiles(mode, out, theme):
+    seen, names = set(), []
+    for name in [n for n in SET if n.startswith("preferences-") and not n.endswith("-symbolic")] + TRAY:   # each drawing once
+        look = (THEME / "64x64" / "apps" / f"{name}.png").read_bytes()
+        if look not in seen:
+            seen.add(look)
+            names.append(name)
+    cols, cell = 12, 116
+    im, p = canvas(cols * cell + 32, -(-len(names) // cols) * cell + 32, mode[0])
+    for i, name in enumerate(names):
+        p.drawImage(QRectF(32 + i % cols * cell, 32 + i // cols * cell, 84, 84), QImage(str(theme / "128x128" / "apps" / f"{name}.png")))
+    p.end()
+    im.save(str(OUT / out))
+    print(out, len(names))
 
 
 def sizes():
@@ -93,6 +119,8 @@ def sizes():
 
 
 OUT.mkdir(parents=True, exist_ok=True)
+tiles(DARK, "settings-icons-dark.png", ROOT / "icons" / "Ember-Icons-Dark")
+tiles(LIGHT, "settings-icons-light.png", THEME)
 pictures("apps", "app-icons-dark.png", 14, theme=ROOT / "icons" / "Ember-Icons-Dark")
 pictures("apps", "app-icons-light.png", 14, mode=LIGHT)
 pictures("places", "folders.png", 14)
