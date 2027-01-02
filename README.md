@@ -16,14 +16,16 @@ and dark modes. The theme shows up in KDE as **Ember**.
 
 ## Install
 
-You need KDE Plasma 6. Log in to Plasma, then clone this repo and run the
-installer from inside the folder:
+You need KDE Plasma 6 and git. Log in to Plasma, open a terminal, and run:
 
+    git clone --depth 1 https://github.com/chrislanejones/sunup-panels-and-icons.git
     cd sunup-panels-and-icons
     ./install.sh
 
-Do not use sudo. The taskbar restarts by itself at the end. Close and
-reopen your apps to see their new icons.
+Do not use sudo. The taskbar restarts by itself at the end. Then log out and
+back in so every app gets the new look.
+
+The installer saves your current look first, so you can [go back](#go-back).
 
 - Light mode: `./install.sh --light`
 - Back to dark: `./install.sh --dark`
