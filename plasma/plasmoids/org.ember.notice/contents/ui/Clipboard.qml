@@ -47,11 +47,11 @@ ColumnLayout {
         }
         PC3.Label { anchors.centerIn: parent; visible: rows.count === 0; text: i18n("Nothing copied yet"); color: Kirigami.Theme.disabledTextColor }
     }
-    PC3.Button {
-        Layout.alignment: Qt.AlignHCenter
-        visible: rows.count > 0
-        text: page.sure ? i18n("Click again to clear everything") : i18n("Clear clipboard")
-        onClicked: if (page.sure) { page.history.clearHistory(); page.sure = false } else { page.sure = true; forget.restart() }
+    // the button is in the drawer's bottom row; clearing asks twice
+    readonly property int count: rows.count
+    function clear() {
+        if (sure) { history.clearHistory(); sure = false }
+        else { sure = true; forget.restart() }
     }
     Timer { id: forget; interval: 4000; onTriggered: page.sure = false }
 }

@@ -54,6 +54,7 @@ FocusScope {
         }
         PC3.Label { visible: !drawer.copied; Layout.leftMargin: 8; text: i18n("Last %1 hours", drawer.hours); font.weight: Font.Bold }
         Loader {
+            id: clips
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: drawer.copied
@@ -111,27 +112,38 @@ FocusScope {
             PC3.Label { anchors.centerIn: parent; visible: rows.contentHeight <= 0; text: i18n("Nothing you missed"); color: Kirigami.Theme.disabledTextColor }
         }
 
+        // clear on the left, the same size as the two tabs; do not disturb on the right
         RowLayout {
-            Layout.leftMargin: 4
-            PC3.CheckBox {
-                id: quiet
-                text: i18n("Do not disturb")
-                // the same switch as the tile in Quick Settings
-                readonly property bool asked: { const d = settings.notificationsInhibitedUntil; return !isNaN(d.getTime()) && d > drawer.now }
-                checked: asked
-                onToggled: {
-                    if (checked) { const d = new Date(); d.setFullYear(d.getFullYear() + 1); settings.notificationsInhibitedUntil = d }
-                    else settings.notificationsInhibitedUntil = undefined
-                    settings.save()
-                    drawer.now = new Date()
-                    checked = Qt.binding(() => asked)
-                }
-            }
-            Item { Layout.fillWidth: true }
+            spacing: 4
             Pill {
-                visible: !drawer.copied && rows.contentHeight > 0
-                text: i18n("Clear notifications")
-                onClicked: drawer.clearAll()
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                readonly property bool any: drawer.copied ? !!clips.item && clips.item.count > 0 : rows.contentHeight > 0
+                enabled: any
+                opacity: any ? 1 : 0.45
+                text: !drawer.copied ? i18n("Clear notifications") : clips.item && clips.item.sure ? i18n("Click again to clear") : i18n("Clear clipboard")
+                onClicked: if (drawer.copied) clips.item.clear(); else drawer.clearAll()
+            }
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                implicitHeight: 30
+                PC3.CheckBox {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    id: quiet
+                    visible: !drawer.copied      // nothing to do with the clipboard
+                    text: i18n("Do not disturb")
+                    // the same switch as the tile in Quick Settings
+                    readonly property bool asked: { const d = settings.notificationsInhibitedUntil; return !isNaN(d.getTime()) && d > drawer.now }
+                    checked: asked
+                    onToggled: {
+                        if (checked) { const d = new Date(); d.setFullYear(d.getFullYear() + 1); settings.notificationsInhibitedUntil = d }
+                        else settings.notificationsInhibitedUntil = undefined
+                        settings.save()
+                        drawer.now = new Date()
+                        checked = Qt.binding(() => asked)
+                    }
+                }
             }
         }
 
