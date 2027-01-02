@@ -42,6 +42,10 @@ on a thin taskbar:
 
 ![Folder icons](../images/folders.png)
 
+There are also folder icons for code and git, such as `folder-git` for the folder
+that holds your repositories. To use one, right-click a folder in Dolphin, choose
+**Properties**, click the icon and search for it. Nothing is changed for you.
+
 ## File types
 
 ![File type icons](../images/file-types.png)
