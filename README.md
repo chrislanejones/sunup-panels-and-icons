@@ -75,7 +75,7 @@ on the computer but are switched off.
 | Ember Start Menu | Search, pinned apps, apps by category, all apps, recent files, power buttons |
 | Ember Quick Settings | Wi-Fi and Bluetooth with their lists, night light, do not disturb, airplane mode, power saver, sound, brightness, speaker and microphone choice, notification and taskbar style, media |
 | 3×3 button | The other status icons, as tiles |
-| Battery ring | A yellow ring around the exact percent. Red at 15% and under. Plugged in, it stands upright with a lightning bolt inside. Click it for time left and to pick a power mode. |
+| Battery ring | A yellow ring around the exact percent. Red at 15% and under. Plugged in, it stands upright with a lightning bolt inside. Click it for time left, to pick a power mode, and to see what is keeping the computer awake, with a button to unblock it. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
 | Notification slot | New notifications show at the left end of the taskbar, with an X to dismiss, instead of popping up. Urgent ones still pop up. Prefer KDE's pop-ups? Switch in Quick Settings. |
 | Drawer | The bell at the left opens what you missed in the last 36 hours, with 3 days of weather for up to 4 towns underneath. Weather is off until you add a town; it comes from [Open-Meteo](https://open-meteo.com/). |

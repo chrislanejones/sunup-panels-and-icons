@@ -58,7 +58,6 @@ T.AbstractButton {
                 color: Qt.alpha(tile.fg, arrow.down ? 0.22 : arrow.hovered ? 0.14 : 0)
                 border.width: arrow.visualFocus ? 2 : 0
                 border.color: tile.fg
-                Rectangle { anchors { left: parent.left; verticalCenter: parent.verticalCenter } width: 1; height: parent.height - 24; color: Qt.alpha(tile.fg, 0.25) }
             }
             contentItem: Item { Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: "go-next-symbolic"; isMask: true; color: tile.fg } }
         }

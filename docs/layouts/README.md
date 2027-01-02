@@ -65,11 +65,11 @@ Tab moves to the buttons and Enter presses them.
   System Settings, the button follows that schedule.
 - Airplane mode turns off Wi-Fi and Bluetooth, and remembers what was on.
 
-- The arrow on **Wi-Fi** and **Bluetooth** opens the list of networks or paired
-  devices. Click one to connect or disconnect.
-- **Speaker** and **Microphone** show what is in use. Press one to pick another
-  that is plugged in. **Test** says left, then right. The microphone list has its
-  level, and the button by the volume slider mutes it.
+- The arrow on **Wi-Fi** and **Bluetooth** opens Connected, Saved and Nearby.
+  Press one to connect, forget it, or set whether it connects automatically.
+  Bluetooth searches while it is open, so you can pair new devices there.
+- **Speaker** and **Microphone** are tiles. Press one to mute or unmute it. Its
+  arrow lists what is plugged in, with volume, and a left and right speaker test.
 - The **bell** at the left of the taskbar opens what you missed, with the
   weather for up to four towns underneath. **Weather updates** is off until you
   turn it on. It then shows the weather every two hours, warns of rough weather
@@ -77,7 +77,14 @@ Tab moves to the buttons and Enter presses them.
   are not official warnings.
 - The drawer's **Clipboard** tab lists what you copied. Click one to copy it again.
 - **Taskbar** switches between Classic, Floating and Compact.
-- The 3×3 button opens the other status icons as tiles, three to a row.
+- Quick Settings opens as a bar down the right side of the screen.
+- **Night light** has an arrow for warmth and for when it runs.
+- With two or more keyboard layouts, a flag shows at the top of Quick Settings.
+  Press it to switch.
+- **Keep awake**, the coffee cup, stops the computer sleeping.
+- The 3×3 button opens the other status icons as tiles, three to a row. Trash,
+  disk quota, weather report, Bluetooth, display configuration, brightness, audio volume, networks, the microphone-in-use icon, keyboard layout and notifications
+  are left out. **Do not disturb** is also at the bottom of the bell's sidebar.
 - **Notifications** picks the spot on the taskbar or KDE's pop-ups.
 
 ## Calendar

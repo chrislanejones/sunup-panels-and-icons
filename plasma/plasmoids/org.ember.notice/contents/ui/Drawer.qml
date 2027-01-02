@@ -16,6 +16,7 @@ FocusScope {
     signal close()
     property bool copied: false      // the clipboard tab, in place of notifications
     focus: true
+    NM.Settings { id: settings }
     Keys.onEscapePressed: close()
 
     function ago(t) {
@@ -43,7 +44,7 @@ FocusScope {
     component Card: Rectangle { Layout.fillWidth: true; radius: 12; color: Qt.alpha(Kirigami.Theme.textColor, 0.06) }
 
     ColumnLayout {
-        anchors { fill: parent; margins: 8 }
+        anchors { fill: parent; margins: 8; bottomMargin: 14 }
         spacing: 8
 
         RowLayout {
@@ -110,11 +111,28 @@ FocusScope {
             PC3.Label { anchors.centerIn: parent; visible: rows.contentHeight <= 0; text: i18n("Nothing you missed"); color: Kirigami.Theme.disabledTextColor }
         }
 
-        Pill {
-            Layout.alignment: Qt.AlignHCenter
-            visible: !drawer.copied && rows.contentHeight > 0
-            text: i18n("Clear notifications")
-            onClicked: drawer.clearAll()
+        RowLayout {
+            Layout.leftMargin: 4
+            PC3.CheckBox {
+                id: quiet
+                text: i18n("Do not disturb")
+                // the same switch as the tile in Quick Settings
+                readonly property bool asked: { const d = settings.notificationsInhibitedUntil; return !isNaN(d.getTime()) && d > drawer.now }
+                checked: asked
+                onToggled: {
+                    if (checked) { const d = new Date(); d.setFullYear(d.getFullYear() + 1); settings.notificationsInhibitedUntil = d }
+                    else settings.notificationsInhibitedUntil = undefined
+                    settings.save()
+                    drawer.now = new Date()
+                    checked = Qt.binding(() => asked)
+                }
+            }
+            Item { Layout.fillWidth: true }
+            Pill {
+                visible: !drawer.copied && rows.contentHeight > 0
+                text: i18n("Clear notifications")
+                onClicked: drawer.clearAll()
+            }
         }
 
         Card {

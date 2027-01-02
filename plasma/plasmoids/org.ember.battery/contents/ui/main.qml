@@ -33,7 +33,8 @@ PlasmoidItem {
     Plasmoid.icon: "battery-good"
     Plasmoid.status: percent < 0 ? PlasmaCore.Types.HiddenStatus : (inUse && percent <= 15 ? PlasmaCore.Types.NeedsAttentionStatus : PlasmaCore.Types.ActiveStatus)
     toolTipMainText: percent < 0 ? i18n("No battery") : i18n("Battery %1%", percent)
-    toolTipSubText: timeText !== "" ? words + ", " + timeText : words
+    toolTipSubText: (timeText !== "" ? words + ", " + timeText : words)
+        + (awake.length ? "\n" + i18n("Kept awake by %1", awake.map(a => a.who).join(", ")) : "")
 
     // power mode: the same three that Meta+B steps through
     readonly property string pp: "busctl --system %1 org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles "
@@ -57,6 +58,22 @@ PlasmoidItem {
     // keeps up with Meta+B while it is open
     Timer { interval: 2000; repeat: true; running: root.expanded; onTriggered: root.askPower() }
     Component.onCompleted: askPower()
+
+    // who is keeping the computer awake, and why: [ { who, why } ]
+    property var awake: []
+    readonly property string askAwake: "busctl --user --json=short get-property org.kde.Solid.PowerManagement.PolicyAgent /org/kde/Solid/PowerManagement/PolicyAgent org.kde.Solid.PowerManagement.PolicyAgent ActiveInhibitions"
+    P5.DataSource {
+        id: waking
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source)
+            let list = []
+            try { list = JSON.parse(data["stdout"]).data.map(x => ({ who: x[1], why: x[2] })) } catch (e) {}
+            root.awake = list
+        }
+    }
+    function lookAwake() { waking.connectSource(askAwake) }
+    Timer { interval: root.expanded ? 2000 : 15000; repeat: true; running: true; triggeredOnStart: true; onTriggered: root.lookAwake() }
 
     P5.DataSource {
         id: ds
@@ -101,22 +118,25 @@ PlasmoidItem {
         Layout.preferredWidth: 300
         Layout.minimumWidth: 300
         Layout.maximumWidth: 300
-        Layout.preferredHeight: root.modes.length ? 372 : 300
-        Layout.minimumHeight: root.modes.length ? 372 : 300
-        Layout.maximumHeight: root.modes.length ? 372 : 300
+        Layout.preferredHeight: body.implicitHeight + 28
+        Layout.minimumHeight: body.implicitHeight + 28
+        Layout.maximumHeight: body.implicitHeight + 28
         ColumnLayout {
-            anchors { fill: parent; margins: 14 }
+            id: body
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
             spacing: 4
             Ring { visible: root.inUse; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 150; Layout.preferredHeight: 150; Layout.topMargin: 6; thick: 13; percent: Math.max(0, root.percent); showSign: true }
             Cell { visible: !root.inUse; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 140; Layout.preferredHeight: 140; Layout.topMargin: 8; percent: Math.max(0, root.percent); plugged: root.plugged }
             PC3.Label { visible: !root.inUse; Layout.topMargin: 16; Layout.alignment: Qt.AlignHCenter; text: i18n("%1%", root.percent); font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2 }
-            PC3.Label { Layout.topMargin: root.inUse ? 12 : 0; Layout.alignment: Qt.AlignHCenter; text: root.words; font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
+            PC3.Label { Layout.topMargin: root.inUse ? 12 : 8; Layout.alignment: Qt.AlignHCenter; text: root.words; font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
             PC3.Label { Layout.alignment: Qt.AlignHCenter; visible: text !== ""; text: root.timeText; color: Kirigami.Theme.disabledTextColor }
-            Item { Layout.fillHeight: true }
+            // left out if KDE's battery part is missing
+            Loader { Layout.fillWidth: true; Layout.topMargin: 10; visible: !!item && item.requests.length > 0; source: "Wakers.qml" }
             Rectangle {
                 visible: root.modes.length > 0
                 Layout.fillWidth: true
-                Layout.bottomMargin: 4
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
                 implicitHeight: 62
                 radius: 12
                 color: Qt.alpha(Kirigami.Theme.textColor, 0.06)

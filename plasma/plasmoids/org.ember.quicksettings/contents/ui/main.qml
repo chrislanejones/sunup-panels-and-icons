@@ -20,6 +20,7 @@ PlasmoidItem {
         sh("bash " + quoted(helper) + " set " + what + " " + value)
         again.restart()
     }
+    property int barHeight: 42   // the taskbar, which the bar stops above
     property string page: ""     // "", wifi or bt: a list in place of the rest
     function toggle(what) { set(what, s(what) === "on" ? "off" : "on") }
     function open(cmd) { root.expanded = false; sh(cmd) }
@@ -32,6 +33,7 @@ PlasmoidItem {
 
     compactRepresentation: MouseArea {
         id: spot
+        Binding { target: root; property: "barHeight"; value: spot.Window.window ? spot.Window.window.height : 42 }
         readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         // Same step as the tray icons beside it.
         Layout.minimumWidth: upright ? -1 : Math.round(height * 0.8)
@@ -111,19 +113,18 @@ PlasmoidItem {
             Binding on value { when: !lv.busy; value: Number(root.s(lv.what)) || 0; restoreMode: Binding.RestoreNone }
             Timer { id: send; interval: 120; onTriggered: root.set(lv.what, Math.round(slider.value)) }
         }
-        // the microphone's mute sits at the end of the volume line
-        Loader { Layout.preferredWidth: 38; Layout.preferredHeight: 38; source: lv.what === "volume" ? "MicMute.qml" : "" }
     }
     component Rule: Rectangle { Layout.fillWidth: true; Layout.leftMargin: 10; Layout.rightMargin: 10; Layout.preferredHeight: 1; color: Qt.alpha(Kirigami.Theme.textColor, 0.12) }
     component Card: Rectangle { Layout.fillWidth: true; radius: 12; color: Qt.alpha(Kirigami.Theme.textColor, 0.06) }
 
     fullRepresentation: Flickable {
-        // as tall as what is in it, but never taller than the screen
-        readonly property int tall: Math.min(col.implicitHeight + 16, Screen.height - 80)
-        contentHeight: col.implicitHeight + 16
+        // a bar down the whole right side, like the notifications on the left
+        readonly property int tall: Screen.height - root.barHeight - 16
+        contentHeight: col.height + 16
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        PC3.ScrollBar.vertical: PC3.ScrollBar {}
+        // only when the screen is too short for it all, not over a pixel of rounding
+        PC3.ScrollBar.vertical: PC3.ScrollBar { visible: contentHeight > height + 4 }
         Layout.preferredWidth: 400
         Layout.minimumWidth: 400
         Layout.preferredHeight: tall
@@ -132,23 +133,41 @@ PlasmoidItem {
         ColumnLayout {
             id: col
             x: 8; y: 8; width: parent.parent.width - 16
+            // fill the bar, so the bottom row sits at the bottom
+            height: Math.max(implicitHeight, parent.parent.height - 16)
             spacing: 8
+            // keyboard layout, for those with more than one
+            Loader {
+                id: keys
+                Layout.fillWidth: true
+                visible: root.page === "" && status === Loader.Ready && item.many
+                source: "KeyboardChip.qml"
+                onLoaded: { item.live = Qt.binding(() => root.expanded); item.openList.connect(() => root.page = "keys") }
+            }
             // a list, with the way back
             RowLayout {
                 visible: root.page !== ""
                 spacing: 6
                 RoundButton { glyph: "go-previous-symbolic"; tip: i18n("Back"); onClicked: root.page = "" }
-                PC3.Label { Layout.fillWidth: true; text: root.page === "wifi" ? i18n("Wi-Fi") : i18n("Bluetooth"); font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
-                RoundButton { glyph: "settings-configure"; tip: i18n("More settings"); onClicked: root.open("systemsettings " + (root.page === "wifi" ? "kcm_networkmanagement" : "kcm_bluetooth")) }
+                PC3.Label { Layout.fillWidth: true; text: ({ wifi: i18n("Wi-Fi"), bt: i18n("Bluetooth"), spk: i18n("Speaker"), mic: i18n("Microphone"), night: i18n("Night light"), keys: i18n("Keyboard") })[root.page] || ""; font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
+                PC3.Switch {
+                    visible: ["wifi", "bt", "night"].includes(root.page)
+                    readonly property string what: root.page === "bt" || root.page === "night" ? root.page : "wifi"
+                    Accessible.name: ({ wifi: i18n("Wi-Fi"), bt: i18n("Bluetooth"), night: i18n("Night light") })[what]
+                    checked: root.s(what) === "on"
+                    onToggled: root.toggle(what)
+                }
+                RoundButton { glyph: "settings-configure"; tip: i18n("More settings"); onClicked: root.open("systemsettings " + ({ wifi: "kcm_networkmanagement", bt: "kcm_bluetooth", spk: "kcm_pulseaudio", mic: "kcm_pulseaudio", night: "kcm_nightlight", keys: "kcm_keyboard" })[root.page]) }
             }
             Loader {
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 visible: root.page !== ""
                 active: root.page !== ""
-                source: root.page === "bt" ? "Bluetooth.qml" : "Wifi.qml"
+                source: ({ wifi: "Wifi.qml", bt: "Bluetooth.qml", spk: "SpeakerPage.qml", mic: "MicPage.qml", night: "NightPage.qml", keys: "KeyboardPage.qml" })[root.page] || ""
                 onLoaded: {
+                    if (item.changed !== undefined) item.changed.connect(() => again.restart())
                     if (item.settings !== undefined) item.settings.connect(() => root.open("systemsettings kcm_networkmanagement"))
-                    if (item.pair !== undefined) item.pair.connect(() => root.open("bluedevil-wizard"))
                 }
             }
 
@@ -158,10 +177,15 @@ PlasmoidItem {
                 columns: 2; columnSpacing: 8; rowSpacing: 8; uniformCellWidths: true
                 Tile { glyph: "ember-network-wireless"; label: i18n("Wi-Fi"); state_: root.s("wifi"); note: on ? (root.st.ssid || "") : ""; onClicked: root.toggle("wifi"); more: i18n("Choose a network"); onOpenMore: root.page = "wifi" }
                 Tile { glyph: "ember-network-bluetooth"; label: i18n("Bluetooth"); state_: root.s("bt"); note: on ? (root.st.btdev || "") : ""; onClicked: root.toggle("bt"); more: i18n("Choose a Bluetooth device"); onOpenMore: root.page = "bt" }
-                Tile { glyph: "ember-redshift-status-on"; label: i18n("Night light"); state_: root.s("night"); onClicked: root.toggle("night") }
+                // left out if KDE's volume part is missing
+                Loader { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 62; source: "SoundTile.qml"; onLoaded: { item.changed.connect(() => again.restart()); item.openMore.connect(() => root.page = "spk") } }
+                Loader { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 62; source: "SoundTile.qml"; onLoaded: { item.mic = true; item.changed.connect(() => again.restart()); item.openMore.connect(() => root.page = "mic") } }
+                Tile { glyph: "ember-redshift-status-on"; label: i18n("Night light"); state_: root.s("night"); onClicked: root.toggle("night"); more: i18n("Night light settings"); onOpenMore: root.page = "night" }
                 Tile { glyph: "ember-notifications-disabled"; label: i18n("Do not disturb"); state_: root.quiet ? "on" : "off"; onClicked: root.toggleQuiet() }
                 Tile { glyph: "ember-network-flightmode-on"; label: i18n("Airplane mode"); state_: root.s("air"); onClicked: root.toggle("air") }
                 Tile { glyph: "ember-battery-profile-powersave"; label: i18n("Power saver"); state_: root.s("saver"); onClicked: root.toggle("saver") }
+                // the coffee cup, across both columns
+                Loader { Layout.columnSpan: 2; Layout.fillWidth: true; Layout.preferredHeight: 62; visible: status === Loader.Ready; source: "AwakeTile.qml" }
             }
             ColumnLayout {
                 visible: root.page === "" && (root.s("volume") !== "none" || root.s("brightness") !== "none")
@@ -179,9 +203,6 @@ PlasmoidItem {
                     id: lines
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
                     spacing: 0
-                    // speakers and microphones; left out if KDE's volume part is missing
-                    Loader { id: devices; Layout.fillWidth: true; visible: status === Loader.Ready; source: "Devices.qml"; onLoaded: item.switched.connect(() => again.restart()) }
-                    Rule { visible: devices.status === Loader.Ready && notices.visible }
                     SettingRow {
                         id: notices
                         visible: root.s("notices") !== "none"
@@ -189,11 +210,17 @@ PlasmoidItem {
                         label: i18n("Notifications")
                         Segments { what: i18n("Notifications"); options: [["bar", i18n("Taskbar")], ["popup", i18n("Pop-up")]]; chosen: root.s("notices"); onPicked: key => root.set("notices", key) }
                     }
+                    Rule {}
+                    SettingRow {
+                        glyph: "video-display-symbolic"
+                        label: i18n("Display")
+                        Pill { Layout.fillWidth: true; text: i18n("Display settings"); onClicked: root.open("systemsettings kcm_kscreen") }
+                    }
                     Rule { visible: look.visible }
                     SettingRow {
                         id: look
                         visible: root.s("taskbar") !== "none"
-                        glyph: "video-display-symbolic"
+                        glyph: Qt.resolvedUrl("taskbar-line.svg")
                         label: i18n("Taskbar")
                         Segments { what: i18n("Taskbar"); options: [["classic", i18n("Classic")], ["floating", i18n("Float")], ["compact", i18n("Thin")]]; chosen: root.s("taskbar"); onPicked: key => root.set("taskbar", key) }
                     }
@@ -204,6 +231,7 @@ PlasmoidItem {
                 implicitHeight: 60
                 Loader { id: media; anchors.fill: parent; source: "Media.qml" }
             }
+            Item { Layout.fillHeight: true; visible: root.page === "" }
             RowLayout {
                 visible: root.page === ""
                 Layout.fillWidth: true

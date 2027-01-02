@@ -5,6 +5,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.kitemmodels as KItemModels
 
 Item {
     id: finder
@@ -45,10 +46,23 @@ Item {
         let tray = button.parent
         while (tray && tray.hiddenLayout === undefined) tray = tray.parent
         if (tray) finder.grid = tray.hiddenLayout
+        if (tray && tray.hiddenModel) leaveOut(tray.hiddenModel)
         return true
     }
 
     property Item grid: null
+    // Notifications live on the bell and sound on the Speaker and Microphone
+    // tiles, so theirs are left out of the box. KDE's own parts keep running,
+    // which pop-ups and the volume keys need.
+    function leaveOut(list) {
+        const was = list.filterRowCallback
+        list.filterRowCallback = (row, parent) => {
+            const all = list.sourceModel
+            const id = all.data(all.index(row, 0, parent), all.KItemModels.KRoleNames.role("itemId"))
+            return was(row, parent) && !["org.kde.plasma.notifications", "org.kde.plasma.volume", "org.kde.plasma.networkmanagement", "plasmashell_microphone", "org.kde.plasma.keyboardlayout"].includes(id)
+        }
+        list.invalidate()
+    }
     property Item arrow: null
     readonly property int tileHeight: 96
     Component {
