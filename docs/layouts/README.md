@@ -67,14 +67,17 @@ Tab moves to the buttons and Enter presses them.
 
 - The arrow on **Wi-Fi** and **Bluetooth** opens the list of networks or paired
   devices. Click one to connect or disconnect.
-- **Speakers** and **Microphone** list what is plugged in. Click one to use it.
-  The microphone side also has mute and a level slider, and under the speakers
-  **Left** and **Right** play a test on that side.
+- **Speaker** and **Microphone** show what is in use. Press one to pick another
+  that is plugged in. **Test** says left, then right. The microphone list has its
+  level, and the button by the volume slider mutes it.
 - The **bell** at the left of the taskbar opens what you missed, with the
   weather for up to four towns underneath. **Weather updates** is off until you
   turn it on. It then shows the weather every two hours, warns of rough weather
   in the forecast, and on Thursday or Friday tells you about the weekend. These
   are not official warnings.
+- The drawer's **Clipboard** tab lists what you copied. Click one to copy it again.
+- **Taskbar** switches between Classic, Floating and Compact.
+- The 3×3 button opens the other status icons as tiles, three to a row.
 - **Notifications** picks the spot on the taskbar or KDE's pop-ups.
 
 ## Calendar

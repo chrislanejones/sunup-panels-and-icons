@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import org.kde.plasma.plasmoid
@@ -43,7 +42,9 @@ PlasmoidItem {
         Accessible.role: Accessible.Button
         Accessible.name: root.toolTipMainText
         onClicked: root.expanded = !root.expanded
-        Kirigami.Icon { anchors.centerIn: parent; width: spot.upright ? spot.width : spot.height; height: width; source: Plasmoid.icon; active: spot.containsMouse }
+        // It is a wide drawing, so it stays a little shorter than the battery beside it.
+        Loader { active: !spot.upright; source: "TrayDrawer.qml"; onLoaded: item.near = spot }
+        Kirigami.Icon { anchors.centerIn: parent; width: spot.upright ? spot.width : Math.round(Math.min(spot.height, 40) * 0.96); height: width; roundToIconSize: false; source: Plasmoid.icon; active: spot.containsMouse }
     }
 
     P5.DataSource {
@@ -87,7 +88,7 @@ PlasmoidItem {
             id: slider
             Layout.fillWidth: true
             from: lv.what === "brightness" ? 2 : 0; to: 100; stepSize: 1
-            Accessible.name: lv.tip
+            Accessible.name: lv.tip + ", " + Math.round(value) + "%"
             onMoved: send.restart()
             // a white knob and a clear track, so it can be seen on dark and light
             background: Rectangle {
@@ -110,8 +111,10 @@ PlasmoidItem {
             Binding on value { when: !lv.busy; value: Number(root.s(lv.what)) || 0; restoreMode: Binding.RestoreNone }
             Timer { id: send; interval: 120; onTriggered: root.set(lv.what, Math.round(slider.value)) }
         }
-        PC3.Label { text: Math.round(slider.value) + "%"; Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight; color: Kirigami.Theme.disabledTextColor }
+        // the microphone's mute sits at the end of the volume line
+        Loader { Layout.preferredWidth: 38; Layout.preferredHeight: 38; source: lv.what === "volume" ? "MicMute.qml" : "" }
     }
+    component Rule: Rectangle { Layout.fillWidth: true; Layout.leftMargin: 10; Layout.rightMargin: 10; Layout.preferredHeight: 1; color: Qt.alpha(Kirigami.Theme.textColor, 0.12) }
     component Card: Rectangle { Layout.fillWidth: true; radius: 12; color: Qt.alpha(Kirigami.Theme.textColor, 0.06) }
 
     fullRepresentation: Flickable {
@@ -160,50 +163,39 @@ PlasmoidItem {
                 Tile { glyph: "ember-network-flightmode-on"; label: i18n("Airplane mode"); state_: root.s("air"); onClicked: root.toggle("air") }
                 Tile { glyph: "ember-battery-profile-powersave"; label: i18n("Power saver"); state_: root.s("saver"); onClicked: root.toggle("saver") }
             }
-            Card {
+            ColumnLayout {
                 visible: root.page === "" && (root.s("volume") !== "none" || root.s("brightness") !== "none")
-                implicitHeight: levels.implicitHeight + 12
-                ColumnLayout {
-                    id: levels
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 6; rightMargin: 12 }
-                    spacing: 2
-                    Level { id: vol; what: "volume"; tip: i18n("Volume"); glyph: root.s("muted") === "on" ? "ember-audio-volume-muted" : "ember-audio-volume-high"; onIconClicked: root.set("mute", "toggle"); Component.onCompleted: root.volLevel = this }
-                    Level { id: bri; what: "brightness"; tip: i18n("Brightness"); glyph: "ember-brightness-high"; Component.onCompleted: root.briLevel = this }
-                }
+                Layout.fillWidth: true
+                spacing: 2
+                Level { id: vol; what: "volume"; tip: i18n("Volume"); glyph: root.s("muted") === "on" ? "ember-audio-volume-muted" : "ember-audio-volume-high"; onIconClicked: root.set("mute", "toggle"); Component.onCompleted: root.volLevel = this }
+                Level { id: bri; what: "brightness"; tip: i18n("Brightness"); glyph: "ember-brightness-high"; Component.onCompleted: root.briLevel = this }
             }
-            // speakers and microphones; left out if KDE's volume part is missing
-            Loader { Layout.fillWidth: true; visible: root.page === "" && status === Loader.Ready; source: "Devices.qml"; onLoaded: item.switched.connect(() => again.restart()) }
-            // where notifications show up
+            // every setting is one line in the same shape
             Card {
-                visible: root.page === "" && root.s("notices") !== "none"
-                implicitHeight: 44
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 14; rightMargin: 4 }
-                    spacing: 4
-                    PC3.Label { Layout.fillWidth: true; text: i18n("Notifications"); font.weight: Font.DemiBold }
-                    Repeater {
-                        model: [["bar", i18n("Taskbar")], ["popup", i18n("Pop-up")]]
-                        T.AbstractButton {
-                            id: pick
-                            required property var modelData
-                            readonly property bool on: root.s("notices") === modelData[0]
-                            implicitHeight: 36
-                            implicitWidth: 96
-                            hoverEnabled: true
-                            focusPolicy: Qt.StrongFocus
-                            Accessible.role: Accessible.RadioButton
-                            Accessible.name: i18n("Notifications: %1", modelData[1])
-                            Accessible.checked: on
-                            onClicked: root.set("notices", modelData[0])
-                            Keys.onReturnPressed: clicked()
-                            background: Rectangle {
-                                radius: 10
-                                color: pick.on ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, pick.hovered ? 0.11 : 0)
-                                border.width: pick.visualFocus ? 2 : 0
-                                border.color: Kirigami.Theme.textColor
-                            }
-                            contentItem: PC3.Label { text: pick.modelData[1]; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: pick.on ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor }
-                        }
+                visible: root.page === ""
+                radius: 16
+                implicitHeight: lines.implicitHeight + 8
+                ColumnLayout {
+                    id: lines
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
+                    spacing: 0
+                    // speakers and microphones; left out if KDE's volume part is missing
+                    Loader { id: devices; Layout.fillWidth: true; visible: status === Loader.Ready; source: "Devices.qml"; onLoaded: item.switched.connect(() => again.restart()) }
+                    Rule { visible: devices.status === Loader.Ready && notices.visible }
+                    SettingRow {
+                        id: notices
+                        visible: root.s("notices") !== "none"
+                        glyph: Qt.resolvedUrl("bell-line.svg")
+                        label: i18n("Notifications")
+                        Segments { what: i18n("Notifications"); options: [["bar", i18n("Taskbar")], ["popup", i18n("Pop-up")]]; chosen: root.s("notices"); onPicked: key => root.set("notices", key) }
+                    }
+                    Rule { visible: look.visible }
+                    SettingRow {
+                        id: look
+                        visible: root.s("taskbar") !== "none"
+                        glyph: "video-display-symbolic"
+                        label: i18n("Taskbar")
+                        Segments { what: i18n("Taskbar"); options: [["classic", i18n("Classic")], ["floating", i18n("Float")], ["compact", i18n("Thin")]]; chosen: root.s("taskbar"); onPicked: key => root.set("taskbar", key) }
                     }
                 }
             }
@@ -217,7 +209,7 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 spacing: 2
                 Ring { visible: root.s("charging") === "Discharging" && Number(root.s("battery")) < 100; Layout.leftMargin: 8; Layout.preferredWidth: 36; Layout.preferredHeight: 36; percent: Number(root.s("battery")) || 0 }
-                Cell { visible: root.s("battery") !== "none" && !(root.s("charging") === "Discharging" && Number(root.s("battery")) < 100); Layout.leftMargin: 10; Layout.preferredWidth: 30; Layout.preferredHeight: 16; percent: Number(root.s("battery")) || 0; plugged: !["Discharging", "Unknown", "none"].includes(root.s("charging")) }
+                Cell { visible: root.s("battery") !== "none" && !(root.s("charging") === "Discharging" && Number(root.s("battery")) < 100); Layout.leftMargin: 8; Layout.preferredWidth: 30; Layout.preferredHeight: 30; percent: Number(root.s("battery")) || 0; plugged: !["Discharging", "Unknown", "none"].includes(root.s("charging")) }
                 PC3.Label { visible: root.s("battery") !== "none"; Layout.leftMargin: 10; text: root.s("charging") === "Charging" ? i18n("%1%, charging", root.s("battery")) : root.s("charging") === "Discharging" && Number(root.s("battery")) < 100 ? i18n("Battery") : i18n("%1%", root.s("battery")) }
                 Item { Layout.fillWidth: true }
                 RoundButton { glyph: "view-fullscreen-symbolic"; tip: i18n("Take a screenshot"); onClicked: root.open("spectacle") }

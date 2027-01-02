@@ -1,49 +1,56 @@
+// A battery standing up, plus at the top, that fills to show the charge. On the
+// charger it has a lightning bolt inside: dark where the charge has reached it,
+// light where it is still empty. Drawn on a 22 x 22 grid.
 import QtQuick
 import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 
-// A battery that fills up. On the charger it gets a big lightning bolt.
 Item {
     id: c
     property int percent: 0
     property bool plugged: false
     readonly property bool low: percent <= 15 && !plugged
     readonly property color ink: low ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
-    readonly property real line: Math.max(1.5, height * 0.11)
-    implicitWidth: 26
-    implicitHeight: 14
-    Rectangle {
-        id: shell
-        width: c.width - c.line * 1.6; height: c.height; radius: height * 0.28
-        color: "transparent"; border.width: c.line; border.color: c.ink
-        Rectangle {
-            readonly property real gap: c.line * 1.9
-            x: gap; y: gap; height: parent.height - gap * 2; radius: height * 0.2
-            width: Math.max(1.5, (parent.width - gap * 2) * Math.min(100, c.percent) / 100)
-            color: c.ink; opacity: c.plugged ? 0.45 : 1
-        }
-    }
-    Rectangle { anchors.verticalCenter: parent.verticalCenter; x: c.width - width; width: c.line * 1.2; height: c.height * 0.42; radius: width / 2; color: c.ink }
+    implicitWidth: 22
+    implicitHeight: 22
+
     component Bolt: Shape {
-        id: b
-        property alias fill: path.fillColor
-        property alias edge: path.strokeWidth
-        anchors.centerIn: shell
-        height: c.height * 1.45; width: height * 0.62
+        property alias color: path.fillColor
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             id: path
-            strokeColor: fillColor; joinStyle: ShapePath.RoundJoin
-            startX: b.width * 0.66; startY: 0
-            PathLine { x: 0; y: b.height * 0.58 }
-            PathLine { x: b.width * 0.44; y: b.height * 0.58 }
-            PathLine { x: b.width * 0.34; y: b.height }
-            PathLine { x: b.width; y: b.height * 0.40 }
-            PathLine { x: b.width * 0.56; y: b.height * 0.40 }
-            PathLine { x: b.width * 0.66; y: 0 }
+            strokeColor: "transparent"; strokeWidth: 0
+            startX: 12.6; startY: 5.4
+            PathLine { x: 7.2; y: 12.6 }
+            PathLine { x: 10.5; y: 12.6 }
+            PathLine { x: 9.4; y: 18.6 }
+            PathLine { x: 14.8; y: 11 }
+            PathLine { x: 11.4; y: 11 }
+            PathLine { x: 12.6; y: 5.4 }
         }
     }
-    // the darker copy behind keeps the bolt apart from the battery
-    Bolt { visible: c.plugged; fill: Kirigami.Theme.backgroundColor; edge: c.line * 2.4 }
-    Bolt { visible: c.plugged; fill: "#f2b01e"; edge: 0.6 }
+
+    Item {
+        width: 22; height: 22
+        anchors.centerIn: parent
+        scale: Math.min(c.width, c.height) / 22
+
+        Rectangle { x: 8; y: 0.2; width: 6; height: 3; radius: 1; color: c.ink }                                  // plus end
+        Rectangle { x: 3.5; y: 2.2; width: 15; height: 19.8; radius: 3.5; color: "transparent"; border.width: 1.7; border.color: c.ink }
+        Bolt { visible: c.plugged; color: c.ink }                                                                 // over the empty part
+        // the charge, rising from the bottom, with its own dark copy of the bolt
+        Item {
+            id: charge
+            readonly property real most: 15
+            x: 6; width: 10
+            height: Math.max(1, most * Math.min(100, c.percent) / 100)
+            y: 19.6 - height
+            clip: true
+            Rectangle { y: charge.height - charge.most; width: parent.width; height: charge.most; radius: 1.5; color: c.ink }
+            Bolt { visible: c.plugged; x: -charge.x; y: -charge.y; color: Kirigami.Theme.backgroundColor }
+        }
+        // plus and minus, where there is room to read them
+        Text { visible: c.width >= 60; x: -2; y: 1.5; text: "+"; color: c.ink; font.pixelSize: 5; font.weight: Font.Bold; renderType: Text.QtRendering }
+        Text { visible: c.width >= 60; x: -2; y: 15.5; text: "−"; color: c.ink; font.pixelSize: 5; font.weight: Font.Bold; renderType: Text.QtRendering }
+    }
 }
