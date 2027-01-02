@@ -70,6 +70,7 @@ on the computer but are switched off.
 | Battery ring | A yellow ring around the exact percent. Becomes a battery with a lightning bolt while plugged in. Red at 15% and under. Click it for time left. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
 | Notification slot | New notifications show at the left end of the taskbar, with an X to dismiss, instead of popping up. Urgent ones still pop up. Prefer KDE's pop-ups? Switch in Quick Settings. |
+| Drawer | The bell at the left opens what you missed in the last 36 hours, with 3 days of weather for up to 4 towns underneath. Weather is off until you add a town; it comes from [Open-Meteo](https://open-meteo.com/). |
 | Clock | Bold time over the date, both the same width. Click it for a calendar that matches Quick Settings. |
 | Show desktop button | Hides your windows, and brings them back. Not on the taskbar unless you add it. |
 | Volume, mic and brightness pop-ups | A small pill with an amber bar |

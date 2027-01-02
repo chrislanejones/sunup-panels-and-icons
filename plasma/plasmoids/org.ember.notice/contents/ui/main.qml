@@ -6,12 +6,12 @@ import org.kde.plasma.components as PC3
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 
-// A spot at the left end of the taskbar. Empty until a notification arrives,
-// then shows it for as long as its popup would have stayed.
+// The left end of the taskbar. A bell opens the drawer. When a notification
+// arrives it shows beside the bell for as long as its popup would have stayed.
 PlasmoidItem {
     id: root
     preferredRepresentation: fullRepresentation
-    Plasmoid.status: shown ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
+    Plasmoid.status: PlasmaCore.Types.ActiveStatus
 
     readonly property date since: new Date()   // nothing older than this shows
     property int row: -1                       // where the shown one is in the list
@@ -32,6 +32,50 @@ PlasmoidItem {
     property var quiet: null
 
     NM.Settings { id: settings }
+
+    // everything still in the history, for the drawer
+    NM.Notifications {
+        id: history
+        limit: 50
+        showExpired: true
+        showDismissed: false
+        showJobs: false
+        sortMode: NM.Notifications.SortByDate
+        sortOrder: Qt.DescendingOrder
+        groupMode: NM.Notifications.GroupDisabled
+        urgencies: NM.Notifications.CriticalUrgency | NM.Notifications.NormalUrgency | NM.Notifications.LowUrgency
+    }
+    property bool unread: false
+
+    Weather {
+        id: weather
+        onArrived: if (root.greet) { root.greet = false; root.tellWeather() }
+    }
+    property bool greet: false   // show it once, right after it is asked for
+    readonly property bool announce: Plasmoid.configuration.announce
+    onAnnounceChanged: if (announce) { greet = true; weather.refresh() }
+    Timer { running: root.announce && weather.on; interval: 3 * 3600000; repeat: true; onTriggered: { root.greet = true; weather.refresh() } }
+    property bool isWeather: false
+    property int turn: 0
+    // never over a notification, and not in do not disturb
+    function tellWeather() {
+        const until = settings.notificationsInhibitedUntil
+        const city = weather.cities[turn % Math.max(1, weather.cities.length)]
+        const sky = city ? weather.forecasts[weather.key(city)] : null
+        if (!announce || popups || shown || !sky || (!isNaN(until.getTime()) && until > new Date())) return
+        const next = sky.days[1]
+        turn++      // the next town next time
+        isWeather = true
+        shownId = -1
+        app = i18n("Weather")
+        summary = city.name + " " + sky.temp + "° " + weather.words(sky.code)
+        body = next ? i18n("Tomorrow %1° / %2°, %3", next.high, next.low, weather.words(next.code)) : ""
+        picture = weather.icon(sky.code)
+        lasts = 8000
+        opens = true
+        shown = true
+        countdown.restart()
+    }
     NM.Notifications {
         id: list
         limit: 20
@@ -64,6 +108,8 @@ PlasmoidItem {
         }
         if (best < 0) return
         seen = when
+        unread = true
+        isWeather = false
         if (popups) return
         row = best
         shownId = get(best, NM.Notifications.IdRole)
@@ -77,19 +123,58 @@ PlasmoidItem {
         shown = true
         countdown.restart()
     }
-    function stillThere() { if (shown && find(shownId) < 0) shown = false }
+    function stillThere() { if (shown && !isWeather && find(shownId) < 0) shown = false }
     function dismiss() {          // the X: gone from the bar and from the history
         const i = find(shownId)
         shown = false
         if (i >= 0) list.close(list.index(i, 0))
     }
     function open() {
+        if (isWeather) { shown = false; showDrawer(); return }
         const i = find(shownId)
         if (i >= 0 && opens) { list.invokeDefaultAction(list.index(i, 0), NM.Notifications.Close); shown = false }
     }
     // the history keeps it; it only leaves the bar
     NumberAnimation { id: countdown; target: root; property: "remaining"; from: 1; to: 0; duration: root.lasts; paused: running && root.hovered; onFinished: root.shown = false }
     property real remaining: 0
+
+    // the drawer slides out from the left edge
+    property var drawer: null
+    property double closedAt: 0
+    function showDrawer() {
+        if (!drawer) drawer = drawerWindow.createObject(root)
+        // a click on the bell first closes an open drawer; do not open it again
+        if (Date.now() - closedAt < 300) return
+        if (drawer.visible) { drawer.visible = false; return }
+        unread = false
+        drawer.open()
+    }
+    Component {
+        id: drawerWindow
+        PlasmaCore.Dialog {
+            id: window
+            type: PlasmaCore.Dialog.AppletPopup
+            location: PlasmaCore.Types.LeftEdge
+            hideOnWindowDeactivate: true
+            onVisibleChanged: if (!visible) root.closedAt = Date.now()
+            function open() {
+                // the whole height of the screen, above the taskbar
+                const screen = Plasmoid.containment.screenGeometry
+                inside.width = 380
+                inside.height = screen.height - root.spot.Window.window.height - 16
+                inside.now = new Date()
+                x = screen.x    // flush with the left edge
+                y = screen.y
+                visible = true
+                requestActivate()
+                inside.forceActiveFocus()
+            }
+            mainItem: Drawer { id: inside; history: root.historyList; weather: root.sky; onClose: window.visible = false }
+        }
+    }
+    readonly property var historyList: history
+    readonly property var sky: weather
+    property Item spot: null
 
     // KDE's popup settings only exist once its notification widget has loaded
     Timer {
@@ -110,16 +195,34 @@ PlasmoidItem {
         readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         readonly property bool on: root.shown && !upright
         readonly property bool tall: height >= 38
+        readonly property real bell: upright ? width : Math.round(Math.min(height, 48) * 0.9)
+        Component.onCompleted: root.spot = spot
         property real wide: on ? Math.min(360, Screen.width * 0.25) : 0
         Behavior on wide { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
-        Layout.minimumWidth: wide
-        Layout.preferredWidth: wide
-        Layout.maximumWidth: wide
+        Layout.minimumWidth: upright ? -1 : bell + wide
+        Layout.preferredWidth: upright ? -1 : bell + wide
+        Layout.maximumWidth: upright ? Infinity : bell + wide
+        Layout.minimumHeight: upright ? bell : -1
         clip: true
+
+        MouseArea {
+            width: spot.bell
+            height: spot.upright ? spot.bell : parent.height
+            hoverEnabled: true
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: root.unread ? i18n("Notifications and weather, new") : i18n("Notifications and weather")
+            Accessible.onPressAction: root.showDrawer()
+            Keys.onReturnPressed: root.showDrawer()
+            Keys.onSpacePressed: root.showDrawer()
+            onClicked: root.showDrawer()
+            Kirigami.Icon { anchors.centerIn: parent; width: Math.round(Math.min(parent.height, 44) * 0.5); height: width; source: Qt.resolvedUrl("bell.svg"); isMask: true; color: Kirigami.Theme.textColor; active: parent.containsMouse }
+            Rectangle { visible: root.unread; anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 8; verticalCenter: parent.verticalCenter; verticalCenterOffset: -8 } width: 8; height: 8; radius: 4; color: Kirigami.Theme.highlightColor }
+        }
 
         Rectangle {
             id: card
-            anchors { fill: parent; leftMargin: 6; rightMargin: 2; topMargin: 3; bottomMargin: 3 }
+            anchors { fill: parent; leftMargin: spot.bell + 2; rightMargin: 2; topMargin: 3; bottomMargin: 3 }
             visible: spot.wide > 40
             opacity: spot.on ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
@@ -140,7 +243,7 @@ PlasmoidItem {
                     PC3.Label { Layout.fillWidth: true; text: root.summary; textFormat: Text.PlainText; maximumLineCount: 1; elide: Text.ElideRight; font.weight: Font.DemiBold }
                     PC3.Label { Layout.fillWidth: true; Layout.topMargin: -2; visible: spot.tall && root.body !== ""; text: root.body; textFormat: Text.StyledText; maximumLineCount: 1; elide: Text.ElideRight; opacity: 0.72; font.pointSize: Kirigami.Theme.smallFont.pointSize }
                 }
-                RoundButton { Layout.preferredWidth: 28; Layout.preferredHeight: 28; glyph: "window-close-symbolic"; tip: i18n("Dismiss notification"); onClicked: root.dismiss() }
+                RoundButton { Layout.preferredWidth: 28; Layout.preferredHeight: 28; glyph: "window-close-symbolic"; tip: i18n("Dismiss notification"); onClicked: root.isWeather ? root.shown = false : root.dismiss() }
             }
             // how long it has left
             Rectangle { anchors { left: parent.left; bottom: parent.bottom; leftMargin: 10 } width: (parent.width - 20) * root.remaining; height: 2; radius: 1; color: Kirigami.Theme.highlightColor }
