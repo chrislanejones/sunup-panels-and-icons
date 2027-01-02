@@ -25,6 +25,13 @@ You need KDE Plasma 6 and git. Log in to Plasma, open a terminal, and run:
 Do not use sudo. The taskbar restarts by itself at the end. Then log out and
 back in so every app gets the new look.
 
+You get this taskbar: the bell on the left, the start button and your apps in
+the middle, then the 3×3 button, Quick Settings, battery and clock.
+
+Quick Settings uses the usual KDE parts for Wi-Fi, Bluetooth and sound
+(`plasma-nm`, `bluedevil`, `plasma-pa`). The speaker **Test** button needs the
+sounds in `alsa-utils`. A full Plasma desktop normally has all of these.
+
 The installer saves your current look first, so you can [go back](#go-back).
 
 - Light mode: `./install.sh --light`
@@ -66,12 +73,13 @@ on the computer but are switched off.
 | [Icons](docs/icons/README.md) | 199 apps in dark and light, 15 places, 11 file types, and colored icons for System Settings and the tray |
 | Window buttons | A plain minus, square and X |
 | Ember Start Menu | Search, pinned apps, apps by category, all apps, recent files, power buttons |
-| Ember Quick Settings | Wi-Fi, Bluetooth, night light, do not disturb, airplane mode, power saver, sound, brightness, which speakers and microphone to use, media |
-| Battery ring | A yellow ring around the exact percent. Becomes a battery with a lightning bolt while plugged in. Red at 15% and under. Click it for time left and to pick a power mode. |
+| Ember Quick Settings | Wi-Fi and Bluetooth with their lists, night light, do not disturb, airplane mode, power saver, sound, brightness, speaker and microphone choice, notification and taskbar style, media |
+| 3×3 button | The other status icons, as tiles |
+| Battery ring | A yellow ring around the exact percent. Red at 15% and under. Plugged in, it stands upright with a lightning bolt inside. Click it for time left and to pick a power mode. |
 | Monitor picker | Labeled buttons for Meta+P and for plugging in a monitor |
 | Notification slot | New notifications show at the left end of the taskbar, with an X to dismiss, instead of popping up. Urgent ones still pop up. Prefer KDE's pop-ups? Switch in Quick Settings. |
 | Drawer | The bell at the left opens what you missed in the last 36 hours, with 3 days of weather for up to 4 towns underneath. Weather is off until you add a town; it comes from [Open-Meteo](https://open-meteo.com/). |
-| Clock | Bold time over the date, both the same width. Click it for a calendar that matches Quick Settings. |
+| Clock | Bold time over the date, both the same width. Click it for a calendar with one to three months, month and year pickers, and a day and night world map. |
 | Show desktop button | Hides your windows, and brings them back. Not on the taskbar unless you add it. |
 | Volume, mic and brightness pop-ups | A small pill with an amber bar |
 | Wallpaper | Sunrise in light and dark, up to 5120 x 1440 |

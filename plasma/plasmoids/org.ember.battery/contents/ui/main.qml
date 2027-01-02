@@ -53,7 +53,7 @@ PlasmoidItem {
     }
     function askPower() { power.connectSource(askMode) }
     function useMode(m) { mode = m; power.connectSource(pp.replace("%1", "set-property") + "ActiveProfile s " + m) }
-    onExpandedChanged: if (expanded) askPower()
+    onExpandedChanged: if (root.expanded) askPower()
     // keeps up with Meta+B while it is open
     Timer { interval: 2000; repeat: true; running: root.expanded; onTriggered: root.askPower() }
     Component.onCompleted: askPower()
@@ -80,9 +80,11 @@ PlasmoidItem {
         readonly property real room: (upright ? width : height) - 4
         // Under 24 the number is too small to read, so show the regular battery.
         readonly property bool ring: root.inUse && room >= 24
-        // A little bigger than the icons beside it, because of the number inside.
-        readonly property real dial: Math.round(Math.min(room, Math.max(25, room * 0.62)))
-        readonly property real along: ring ? dial + 4 : cell.width + 8
+        // The same height as the tray grid and the Quick Settings drawing.
+        readonly property real tile: Math.round(Math.min(upright ? width : height, 40) * 0.56)
+        readonly property real dial: Math.min(room, tile)
+        // the same step as Quick Settings and the tray icons beside it
+        readonly property real along: Math.max(ring ? dial + 4 : cell.width + 6, Math.round((upright ? width : height) * 0.8))
         Layout.minimumWidth: upright ? -1 : along
         Layout.maximumWidth: upright ? Infinity : along
         Layout.minimumHeight: upright ? along : -1
@@ -92,7 +94,7 @@ PlasmoidItem {
         Accessible.name: root.toolTipMainText + ", " + root.toolTipSubText
         onClicked: root.expanded = !root.expanded
         Ring { visible: spot.ring; anchors.centerIn: parent; width: spot.dial; height: width; percent: Math.max(0, root.percent) }
-        Cell { id: cell; visible: !spot.ring; anchors.centerIn: parent; height: Math.round(Math.max(11, spot.room * 0.33)); width: Math.round(height * 1.85); percent: Math.max(0, root.percent); plugged: root.plugged }
+        Cell { id: cell; visible: !spot.ring; anchors.centerIn: parent; height: Math.min(spot.room, spot.tile); width: height; percent: Math.max(0, root.percent); plugged: root.plugged }
     }
 
     fullRepresentation: Item {
@@ -106,7 +108,7 @@ PlasmoidItem {
             anchors { fill: parent; margins: 14 }
             spacing: 4
             Ring { visible: root.inUse; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 150; Layout.preferredHeight: 150; Layout.topMargin: 6; thick: 13; percent: Math.max(0, root.percent); showSign: true }
-            Cell { visible: !root.inUse; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 126; Layout.preferredHeight: 66; Layout.topMargin: 24; percent: Math.max(0, root.percent); plugged: root.plugged }
+            Cell { visible: !root.inUse; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 140; Layout.preferredHeight: 140; Layout.topMargin: 8; percent: Math.max(0, root.percent); plugged: root.plugged }
             PC3.Label { visible: !root.inUse; Layout.topMargin: 16; Layout.alignment: Qt.AlignHCenter; text: i18n("%1%", root.percent); font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2 }
             PC3.Label { Layout.topMargin: root.inUse ? 12 : 0; Layout.alignment: Qt.AlignHCenter; text: root.words; font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
             PC3.Label { Layout.alignment: Qt.AlignHCenter; visible: text !== ""; text: root.timeText; color: Kirigami.Theme.disabledTextColor }

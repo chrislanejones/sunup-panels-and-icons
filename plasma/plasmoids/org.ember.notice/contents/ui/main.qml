@@ -233,7 +233,7 @@ PlasmoidItem {
             Keys.onReturnPressed: root.showDrawer()
             Keys.onSpacePressed: root.showDrawer()
             onClicked: root.showDrawer()
-            Kirigami.Icon { anchors.centerIn: parent; width: Math.round(Math.min(parent.height, 44) * 0.5); height: width; source: Qt.resolvedUrl("bell.svg"); isMask: true; color: Kirigami.Theme.textColor; active: parent.containsMouse }
+            Kirigami.Icon { anchors.centerIn: parent; width: Math.round(Math.min(parent.height, 40) * 0.56 * 22 / 18); height: width; roundToIconSize: false; source: Qt.resolvedUrl("bell.svg"); active: parent.containsMouse }   // level with the icons at the other end
             Rectangle { visible: root.unread; anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 8; verticalCenter: parent.verticalCenter; verticalCenterOffset: -8 } width: 8; height: 8; radius: 4; color: Kirigami.Theme.highlightColor }
         }
 

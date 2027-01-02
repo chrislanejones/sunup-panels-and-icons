@@ -14,6 +14,7 @@ FocusScope {
     property date now: new Date()
     readonly property int hours: 36
     signal close()
+    property bool copied: false      // the clipboard tab, in place of notifications
     focus: true
     Keys.onEscapePressed: close()
 
@@ -46,10 +47,21 @@ FocusScope {
         spacing: 8
 
         RowLayout {
-            Layout.leftMargin: 8
-            PC3.Label { Layout.fillWidth: true; text: i18n("Last %1 hours", drawer.hours); font.weight: Font.Bold; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15 }
+            spacing: 4
+            Pill { Layout.fillWidth: true; Layout.preferredWidth: 1; text: i18n("Notifications"); on: !drawer.copied; onClicked: drawer.copied = false }
+            Pill { Layout.fillWidth: true; Layout.preferredWidth: 1; text: i18n("Clipboard"); on: drawer.copied; onClicked: drawer.copied = true }
+        }
+        PC3.Label { visible: !drawer.copied; Layout.leftMargin: 8; text: i18n("Last %1 hours", drawer.hours); font.weight: Font.Bold }
+        Loader {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: drawer.copied
+            active: drawer.copied
+            source: "Clipboard.qml"
+            onLoaded: item.picked.connect(() => drawer.close())
         }
         Item {
+            visible: !drawer.copied
             Layout.fillWidth: true
             Layout.fillHeight: true
             ListView {
@@ -100,7 +112,7 @@ FocusScope {
 
         Pill {
             Layout.alignment: Qt.AlignHCenter
-            visible: rows.contentHeight > 0
+            visible: !drawer.copied && rows.contentHeight > 0
             text: i18n("Clear notifications")
             onClicked: drawer.clearAll()
         }

@@ -45,7 +45,7 @@ for (var i = 0; i < all.length; i++) {
 }
 var p = new Panel();
 p.location = "bottom";
-p.height = 48;
+p.height = 42;
 p.alignment = "center";
 p.floating = false;
 p.hiding = "none";

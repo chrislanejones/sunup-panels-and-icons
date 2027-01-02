@@ -48,6 +48,13 @@ notices() {
   case "$(t busctl --user call $shell "$spots print(String(w.readConfig('popups', false)) + ';') }) })")" in
     *true*) echo popup ;; *false*) echo bar ;; *) echo none ;; esac; }
 
+# How the taskbar looks: classic (full width), floating, or compact (thinner).
+# Only the taskbar with the Ember start button. Says none without one.
+mine='panels().forEach(function (p) { if (!p.widgets("org.ember.launcher").length) return; '
+look() {
+  case "$(t busctl --user call $shell "$mine print(p.floating ? 'is-floating' : p.height <= 38 ? 'is-compact' : 'is-classic') })")" in
+    *is-floating*) echo floating ;; *is-compact*) echo compact ;; *is-classic*) echo classic ;; *) echo none ;; esac; }
+
 case "$1" in
 state)
   w=$(wifi); b=$(bt)
@@ -59,6 +66,7 @@ state)
   if [ "$w" = none ] && [ "$b" = none ]; then echo air=none
   elif [ "$w" != on ] && [ "$b" != on ]; then echo air=on; else echo air=off; fi
   echo "notices=$(notices)"
+  echo "taskbar=$(look)"
   echo "volume=$(volume)"
   have wpctl && t wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo muted=on || echo muted=off
   echo "brightness=$(brightness)"
@@ -87,6 +95,17 @@ set)
       [ "$b" = on ] && "$BASH" "$0" set bt on
     fi ;;
   volume) wpctl set-volume @DEFAULT_AUDIO_SINK@ "${v//[^0-9]/}%" ;;
+  taskbar)
+    # Classic goes back to the height you had, so note it down on the way out.
+    keep='p.currentConfigGroup = ["Ember"]; '
+    leave='if (!p.floating && p.height > 38) p.writeConfig("height", p.height); '
+    case "$v" in
+      floating) do="$leave p.floating = true; p.height = 42;" ;;
+      compact) do="$leave p.floating = false; p.height = 36;" ;;
+      classic) do='p.floating = false; p.height = Number(p.readConfig("height", 42)) || 42;' ;;
+      *) exit 0 ;;
+    esac
+    t busctl --user call $shell "$mine $keep $do })" >/dev/null ;;
   notices)
     [ "$v" = popup ] && a=true || a=false
     t busctl --user call $shell "$spots w.writeConfig('popups', $a); w.reloadConfig() }) })" >/dev/null ;;

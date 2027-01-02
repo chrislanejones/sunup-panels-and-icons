@@ -1,75 +1,65 @@
-// Pick where sound plays and which microphone listens. Only what is plugged in
-// is listed, and the list changes as you plug things in or out.
+// The Speaker and Microphone lines. Each shows the one in use; press it to see
+// what else is plugged in. The list changes as you plug things in or out.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
-import org.kde.plasma.private.volume
 import org.kde.plasma.plasma5support as P5
+import org.kde.plasma.private.volume
 
-Rectangle {
+ColumnLayout {
     id: card
-    property bool mic: false          // which side of the toggle is showing
+    property string open: ""          // "", spk or mic
     signal switched()
-    readonly property var current: mic ? PreferredDevice.source : PreferredDevice.sink
-    Layout.fillWidth: true
-    implicitHeight: body.implicitHeight + 8
-    radius: 12
-    color: Qt.alpha(Kirigami.Theme.textColor, 0.06)
+    spacing: 0
 
-    // say "left" or "right" out of that side only, on the chosen speaker
+    // "left", then "right", out of each side of the chosen speaker
     P5.DataSource { id: player; engine: "executable"; onNewData: source => disconnectSource(source) }
-    function test(side) { player.connectSource("paplay --channel-map=front-" + side + " /usr/share/sounds/alsa/Front_" + (side === "left" ? "Left" : "Right") + ".wav") }
+    function test() {
+        const say = side => "paplay --channel-map=front-" + side.toLowerCase() + " /usr/share/sounds/alsa/Front_" + side + ".wav"
+        player.connectSource(say("Left") + "; " + say("Right"))
+    }
+    // the jack's name where there is one, else the device's
+    function nameOf(d) {
+        if (!d) return i18n("None")
+        return d.ports.length && d.activePortIndex >= 0 ? d.ports[d.activePortIndex].description : d.description
+    }
 
     PulseObjectFilterModel { id: outputs; filterOutInactiveDevices: true; filterVirtualDevices: true; sourceModel: SinkModel {} }
     PulseObjectFilterModel { id: inputs; filterOutInactiveDevices: true; filterVirtualDevices: true; sourceModel: SourceModel {} }
 
-    // a button that is amber when it is the chosen one
-    component Choice: T.AbstractButton {
-        id: choice
-        property bool on: false
-        property string note
-        property bool centred: false
-        implicitHeight: 36
+    component Field: T.AbstractButton {
+        id: field
+        property bool opened: false
+        Layout.fillWidth: true
+        implicitHeight: 34
         hoverEnabled: true
         focusPolicy: Qt.StrongFocus
-        Accessible.role: Accessible.RadioButton
-        Accessible.name: note ? text + ", " + note : text
-        Accessible.checked: on
         Keys.onReturnPressed: clicked()
-        background: Rectangle {
-            radius: 10
-            color: choice.on ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, choice.down ? 0.18 : choice.hovered ? 0.11 : 0)
-            border.width: choice.visualFocus ? 2 : 0
-            border.color: Kirigami.Theme.textColor
-        }
+        background: Rectangle { radius: 10; color: Qt.alpha(Kirigami.Theme.textColor, field.down ? 0.20 : field.hovered ? 0.15 : 0.09); border.width: field.visualFocus ? 2 : 0; border.color: Kirigami.Theme.focusColor }
         contentItem: RowLayout {
-            spacing: 10
-            PC3.Label { Layout.leftMargin: 10; Layout.rightMargin: choice.note ? 0 : 10; Layout.fillWidth: !choice.note; text: choice.text; textFormat: Text.PlainText; elide: Text.ElideRight; horizontalAlignment: choice.centred ? Text.AlignHCenter : Text.AlignLeft; font.weight: Font.DemiBold; color: choice.on ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor }
-            PC3.Label { visible: choice.note !== ""; Layout.fillWidth: true; Layout.rightMargin: 10; text: choice.note; textFormat: Text.PlainText; elide: Text.ElideRight; horizontalAlignment: Text.AlignRight; font.pointSize: Kirigami.Theme.smallFont.pointSize; opacity: 0.7; color: choice.on ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor }
+            PC3.Label { Layout.leftMargin: 10; Layout.fillWidth: true; text: field.text; textFormat: Text.PlainText; elide: Text.ElideRight; font.weight: Font.DemiBold }
+            Kirigami.Icon { Layout.rightMargin: 8; Layout.preferredWidth: 14; Layout.preferredHeight: 14; source: field.opened ? "arrow-up-symbolic" : "arrow-down-symbolic"; isMask: true; color: Kirigami.Theme.textColor }
         }
     }
-
-    ColumnLayout {
-        id: body
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
-        spacing: 2
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 3
-            Choice { Layout.fillWidth: true; Layout.preferredWidth: 1; centred: true; text: i18n("Speakers"); on: !card.mic; onClicked: card.mic = false }
-            Choice { Layout.fillWidth: true; Layout.preferredWidth: 1; centred: true; text: i18n("Microphone"); on: card.mic; onClicked: card.mic = true }
-        }
-        Rectangle { Layout.fillWidth: true; Layout.margins: 4; Layout.preferredHeight: 1; color: Qt.alpha(Kirigami.Theme.textColor, 0.12) }
+    // what is plugged in, under the line that was pressed
+    component Choices: ColumnLayout {
+        id: choices
+        property var devices
+        property string empty
+        Layout.fillWidth: true
+        Layout.leftMargin: 10
+        Layout.rightMargin: 6
+        Layout.bottomMargin: 6
+        spacing: 4
         Repeater {
             id: list
-            model: card.mic ? inputs : outputs
+            model: choices.visible ? choices.devices : null
             ColumnLayout {
                 id: device
                 required property var model
                 readonly property var it: model.PulseObject
-                // one row for each jack with something in it; a device with none listed gets one row
                 readonly property var jacks: {
                     const found = []
                     for (let i = 0; i < it.ports.length; i++)
@@ -77,12 +67,12 @@ Rectangle {
                     return found.length ? found : [{ at: -1, name: it.description }]
                 }
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: 4
                 Repeater {
                     model: device.jacks
-                    Choice {
+                    ListRow {
                         required property var modelData
-                        Layout.fillWidth: true
+                        glyph: card.open === "mic" ? "audio-input-microphone-symbolic" : "ember-audio-volume-high"
                         text: modelData.name
                         note: modelData.at < 0 ? "" : device.it.description.replace(modelData.name, "").replace(/\s*\(.*\)/, "").trim()
                         on: device.it.default && (modelData.at < 0 || device.it.activePortIndex === modelData.at)
@@ -95,46 +85,51 @@ Rectangle {
                 }
             }
         }
-        PC3.Label { visible: list.count === 0; Layout.fillWidth: true; Layout.margins: 8; text: card.mic ? i18n("No microphone plugged in") : i18n("Nothing to play sound on"); color: Kirigami.Theme.disabledTextColor }
-        RowLayout {
-            visible: !card.mic && list.count > 0
-            Layout.fillWidth: true
-            spacing: 3
-            PC3.Label { Layout.leftMargin: 10; Layout.fillWidth: true; Layout.preferredWidth: 1; text: i18n("Test"); color: Kirigami.Theme.disabledTextColor }
-            Choice { Layout.preferredWidth: 96; centred: true; text: i18n("Left"); Accessible.role: Accessible.Button; Accessible.name: i18n("Test the left speaker"); onClicked: card.test("left") }
-            Choice { Layout.preferredWidth: 96; centred: true; text: i18n("Right"); Accessible.role: Accessible.Button; Accessible.name: i18n("Test the right speaker"); onClicked: card.test("right") }
+        PC3.Label { visible: list.count === 0; Layout.margins: 6; text: choices.empty; color: Kirigami.Theme.disabledTextColor }
+    }
+
+    SettingRow {
+        glyph: "ember-audio-volume-high"
+        label: i18n("Speaker")
+        Field { text: card.nameOf(PreferredDevice.sink); opened: card.open === "spk"; Accessible.name: i18n("Speaker: %1", text); onClicked: card.open = opened ? "" : "spk" }
+        T.AbstractButton {
+            id: tester
+            implicitHeight: 34
+            implicitWidth: word.implicitWidth + 24
+            hoverEnabled: true
+            focusPolicy: Qt.StrongFocus
+            Accessible.name: i18n("Test the speakers, left then right")
+            onClicked: card.test()
+            Keys.onReturnPressed: clicked()
+            PC3.ToolTip { text: i18n("Says left, then right"); visible: tester.hovered }
+            background: Rectangle { radius: 17; color: Qt.alpha(Kirigami.Theme.textColor, tester.down ? 0.22 : tester.hovered ? 0.17 : 0.10); border.width: tester.visualFocus ? 2 : 0; border.color: Kirigami.Theme.focusColor }
+            contentItem: PC3.Label { id: word; text: i18n("Test"); font.weight: Font.Bold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
         }
-        // how loud the microphone is picked up
-        RowLayout {
-            visible: card.mic && !!card.current && list.count > 0
+    }
+    Choices { visible: card.open === "spk"; devices: outputs; empty: i18n("Nothing to play sound on") }
+    Rectangle { Layout.fillWidth: true; Layout.leftMargin: 10; Layout.rightMargin: 10; Layout.preferredHeight: 1; color: Qt.alpha(Kirigami.Theme.textColor, 0.12) }
+    SettingRow {
+        glyph: "audio-input-microphone-symbolic"
+        label: i18n("Microphone")
+        Field { text: card.nameOf(PreferredDevice.source); opened: card.open === "mic"; Accessible.name: i18n("Microphone: %1", text); onClicked: card.open = opened ? "" : "mic" }
+    }
+    Choices { visible: card.open === "mic"; devices: inputs; empty: i18n("No microphone plugged in") }
+    // how loud the microphone is picked up
+    RowLayout {
+        visible: card.open === "mic" && !!PreferredDevice.source
+        Layout.fillWidth: true
+        Layout.leftMargin: 10
+        Layout.rightMargin: 6
+        Layout.bottomMargin: 6
+        PC3.Label { text: i18n("Level"); color: Kirigami.Theme.disabledTextColor }
+        PC3.Slider {
+            id: level
             Layout.fillWidth: true
-            Layout.rightMargin: 10
-            spacing: 8
-            RoundButton { glyph: card.current && card.current.muted ? "microphone-sensitivity-muted-symbolic" : "audio-input-microphone-symbolic"; tip: card.current && card.current.muted ? i18n("Unmute microphone") : i18n("Mute microphone"); on: !!card.current && card.current.muted; onClicked: card.current.muted = !card.current.muted }
-            PC3.Slider {
-                id: level
-                Layout.fillWidth: true
-                from: 0; to: PulseAudio.NormalVolume
-                Accessible.name: i18n("Microphone level")
-                value: card.current ? card.current.volume : 0
-                onMoved: if (card.current) card.current.volume = Math.round(value)
-                background: Rectangle {
-                    x: level.leftPadding
-                    y: level.topPadding + (level.availableHeight - height) / 2
-                    width: level.availableWidth; height: 6; radius: 3
-                    color: Qt.alpha(Kirigami.Theme.textColor, 0.18)
-                    Rectangle { x: level.mirrored ? parent.width - width : 0; width: level.position * parent.width; height: parent.height; radius: 3; color: Kirigami.Theme.highlightColor }
-                }
-                handle: Rectangle {
-                    x: level.leftPadding + level.visualPosition * (level.availableWidth - width)
-                    y: level.topPadding + (level.availableHeight - height) / 2
-                    implicitWidth: 18; implicitHeight: 18; radius: 9
-                    color: "white"
-                    border.width: level.visualFocus ? 3 : 1
-                    border.color: level.visualFocus ? Kirigami.Theme.highlightColor : Qt.rgba(0, 0, 0, 0.35)
-                }
-            }
-            PC3.Label { Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight; color: Kirigami.Theme.disabledTextColor; text: Math.round(level.value / PulseAudio.NormalVolume * 100) + "%" }
+            from: 0; to: PulseAudio.NormalVolume
+            Accessible.name: i18n("Microphone level")
+            value: PreferredDevice.source ? PreferredDevice.source.volume : 0
+            onMoved: if (PreferredDevice.source) PreferredDevice.source.volume = Math.round(value)
         }
+        PC3.Label { Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight; color: Kirigami.Theme.disabledTextColor; text: Math.round(level.value / PulseAudio.NormalVolume * 100) + "%" }
     }
 }
